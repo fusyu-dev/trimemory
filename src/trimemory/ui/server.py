@@ -7,6 +7,7 @@ import inspect
 import json
 from pathlib import Path
 import re
+import socketserver
 import threading
 import time
 from typing import Any
@@ -751,6 +752,16 @@ def _build_tree_payload(engine: Any, home: Path, cfg: Any, *, view: str = "defau
     }
 
 
+class _LocalThreadingHTTPServer(ThreadingHTTPServer):
+    """Avoid blocking reverse DNS (socket.getfqdn) on loopback binds."""
+
+    def server_bind(self) -> None:
+        socketserver.TCPServer.server_bind(self)
+        host, port = self.server_address[:2]
+        self.server_name = str(host)
+        self.server_port = int(port)
+
+
 def create_ui_server(*, memory_home: str | Path | None = None, port: int = 0,
                      config: Any = None) -> ThreadingHTTPServer:
     from ..storage import StateManager, StorageEngine
@@ -1365,7 +1376,7 @@ def create_ui_server(*, memory_home: str | Path | None = None, port: int = 0,
 
         do_GET = do_POST = do_PUT = do_DELETE = _dispatch
 
-    return ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    return _LocalThreadingHTTPServer(("127.0.0.1", port), Handler)
 
 
 def probe_running_ui(port: int, memory_home: str | Path | None = None) -> bool:
