@@ -1,0 +1,691 @@
+<!doctype html>
+<html lang="en" translate="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="google" content="notranslate">
+<title>TriMemory · Local Three-Tier Memory Workbench</title>
+<link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+<div class="shell">
+  <aside class="sidebar">
+    <div class="brand-row">
+      <div class="brand">
+        <div class="brand-mark">
+          <svg class="ico" viewBox="0 0 24 24"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>
+        </div>
+        <div>
+          <div class="brand-title">TriMemory</div>
+          <div class="brand-sub" data-i18n="brand.sub">L0 · L1 · L2</div>
+        </div>
+      </div>
+      <div class="lang-seg" role="group" aria-label="Language">
+        <button class="lang-seg-btn" data-ui-lang="en" type="button">EN</button>
+        <button class="lang-seg-btn" data-ui-lang="zh" type="button">中</button>
+      </div>
+    </div>
+
+    <div>
+      <div class="nav-group-label" data-i18n="nav.group">Views</div>
+      <nav class="nav">
+        <button class="nav-btn active" data-target="explorer" type="button" data-i18n-title="nav.explorer.title" title="Browse L0 / L1 / L2 hierarchy (Shortcut 1)">
+          <span class="nav-main">
+            <span class="nav-title">
+              <svg class="ico" viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+              <span data-i18n="nav.explorer">Memory Tree</span>
+            </span>
+          </span>
+          <span class="kbd">1</span>
+        </button>
+        <button class="nav-btn" data-target="memories" type="button" data-i18n-title="nav.memories.title" title="Cross-tier search, create and edit (Shortcut 2 or ⌘K)">
+          <span class="nav-main">
+            <span class="nav-title">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <span data-i18n="nav.memories">Search &amp; Edit</span>
+            </span>
+          </span>
+          <span class="nav-count" id="nav-mem-count">0</span>
+        </button>
+        <button class="nav-btn" data-target="rules" type="button" data-i18n-title="nav.rules.title" title="Manage L0 invariant rules and sync targets (Shortcut 3)">
+          <span class="nav-main">
+            <span class="nav-title">
+              <svg class="ico" viewBox="0 0 24 24"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+              <span data-i18n="nav.rules">Core Rules (L0)</span>
+            </span>
+          </span>
+          <span class="nav-count" id="nav-rule-count">0</span>
+        </button>
+        <button class="nav-btn" data-target="privacy" type="button" data-i18n-title="nav.privacy.title" title="Scan interval · Daily consolidation · Audit · Privacy (Shortcut 4)">
+          <span class="nav-main">
+            <span class="nav-title">
+              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span data-i18n="nav.privacy">Schedule &amp; Audit</span>
+            </span>
+          </span>
+          <span class="kbd">4</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="sidebar-foot">
+      <div class="sidebar-foot-head">
+        <span data-i18n="sidebar.dataDir">Data Directory</span>
+        <span class="status-dot" data-i18n-title="sidebar.onlineTitle" title="Local Markdown + SQLite FTS5 online"></span>
+      </div>
+      <code id="home-path" data-i18n-title="sidebar.homeTitle" title="Plain-text Markdown + SQLite index">~/.trimemory</code>
+    </div>
+  </aside>
+
+  <main class="main">
+    <!-- ==================== 1. Memory Tree ==================== -->
+    <section id="explorer" class="view">
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1 data-i18n="explorer.title">Memory Tree</h1>
+          <p data-i18n="explorer.sub">Inspect physical files across L0 routing → L1 handbooks → L2 records</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn" id="open-history-btn" type="button" data-i18n-title="explorer.historyTitle" title="Inspect recent consolidation summaries and snapshot diffs in index/.backups/">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><polyline points="1 4 1 10 7 10"/><path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"/></svg>
+            <span data-i18n="explorer.historyBtn">History / Diff</span>
+          </button>
+          <button class="btn" id="tree-jump-search" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <span data-i18n="explorer.searchBtn">Search</span>
+            <span class="kbd">⌘K</span>
+          </button>
+          <button class="btn primary" id="tree-new-btn" type="button" data-i18n="explorer.newBtn">+ New L2 Memory</button>
+        </div>
+      </div>
+
+      <div class="workbench-bar">
+        <div class="tier-flow">
+          <button class="tier-step-card active-tier" id="tier-card-l0" type="button" data-i18n-title="tier.l0.title">
+            <span class="tier-tag tier-l0">L0</span>
+            <span class="tier-card-head" data-i18n="tier.l0.head">Routing Overview</span>
+            <code id="tier-l0-code">index/summary_*.md</code>
+            <span class="tier-selected-flag">●</span>
+          </button>
+
+          <button class="tier-step-card" id="tier-card-l1" type="button" data-i18n-title="tier.l1.title">
+            <span class="tier-tag tier-l1">L1</span>
+            <span class="tier-card-head" data-i18n="tier.l1.head">Topic Handbooks</span>
+            <code>MEMORY.md</code>
+            <span class="tier-selected-flag">●</span>
+          </button>
+
+          <button class="tier-step-card" id="tier-card-l2" type="button" data-i18n-title="tier.l2.title">
+            <span class="tier-tag tier-l2">L2</span>
+            <span class="tier-card-head" data-i18n="tier.l2.head">Raw Records</span>
+            <code>notes · rollouts · runbooks</code>
+            <span class="tier-selected-flag">●</span>
+          </button>
+        </div>
+
+        <div class="l0-view-bar" id="explorer-l0-view-bar">
+          <div class="l0-view-top">
+            <div class="view-seg" id="explorer-view-seg">
+              <button class="view-seg-btn active" data-l0-view="agy" type="button">
+                <span>Antigravity</span>
+                <span class="view-seg-tag" id="explorer-agy-sync-tag" data-i18n="l0.agyTag">Compiled</span>
+              </button>
+              <button class="view-seg-btn" data-l0-view="shared" type="button">
+                <span data-i18n="l0.shared">Shared Base</span>
+                <span class="view-seg-tag" data-i18n="l0.sharedTag">Shared</span>
+              </button>
+              <button class="view-seg-btn" data-l0-view="codex" type="button">
+                <span data-i18n="l0.codex">Codex Preview</span>
+                <span class="view-seg-tag" id="explorer-codex-sync-tag" data-i18n="l0.codexTag">Local Only</span>
+              </button>
+            </div>
+            <span id="explorer-l0-view-file" class="subtle"></span>
+          </div>
+          <div class="l0-view-desc" id="explorer-l0-view-desc" hidden></div>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="card pane-card">
+          <div class="pane-head">
+            <span class="pane-head-title" id="tree-pane-title" data-i18n="explorer.treeTitle">L0 Tree</span>
+            <button class="btn ghost sm" id="refresh-tree" type="button" data-i18n="explorer.refresh">Refresh</button>
+          </div>
+          <div class="tree-filter-box">
+            <span class="tree-filter-icon"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <input id="tree-filter" data-i18n-placeholder="explorer.filterPh" placeholder="Filter nodes or paths in this tier…">
+          </div>
+          <div class="tree-body" id="tree-container"></div>
+        </div>
+
+        <div class="card detail-card" id="tree-inspector">
+          <div class="pane-head">
+            <span class="pane-head-title" id="inspector-title" data-i18n="explorer.loading">Loading…</span>
+            <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+              <span id="inspector-badge"></span>
+              <button class="btn ghost sm" id="toggle-md-mode" type="button" data-i18n="explorer.sourceBtn" data-i18n-title="explorer.sourceTitle">Source</button>
+              <button class="btn ghost sm" id="copy-doc-btn" type="button" data-i18n="explorer.copyBtn" data-i18n-title="explorer.copyTitle">Copy</button>
+            </div>
+          </div>
+          <div class="detail-scroll" id="inspector-body"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2. Search & Edit ==================== -->
+    <section id="memories" class="view" hidden>
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1 data-i18n="memories.title">Search &amp; Edit</h1>
+          <p data-i18n="memories.sub">Hybrid FTS5 + CJK/symbol search with workspace affinity, grouped by L1 &amp; L2</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn primary" id="new" type="button" data-i18n="explorer.newBtn">+ New L2 Memory</button>
+        </div>
+      </div>
+
+      <div class="card filter-bar">
+        <div class="filter-row-top">
+          <div class="search-wrap">
+            <span class="search-icon"><svg class="ico ico-sm" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg></span>
+            <input id="q" data-i18n-placeholder="memories.searchPh" placeholder="Search title, content keywords, or symbols (e.g. proxy, C++, launchd)…">
+          </div>
+          <input id="workspace" data-i18n-placeholder="memories.wsPh" placeholder="Filter by workspace path (optional)…">
+          <button class="btn" id="reset-filters" type="button" data-i18n="memories.reset">Reset</button>
+        </div>
+        <div class="filter-row-selects">
+          <select id="tier-filter" aria-label="Filter by tier">
+            <option value="" data-i18n="filter.tier.all">Tier: All (L1 + L2)</option>
+            <option value="l1" data-i18n="filter.tier.l1">L1 Handbook Groups Only</option>
+            <option value="l2" data-i18n="filter.tier.l2">L2 Raw Records Only</option>
+          </select>
+          <select id="category" aria-label="Filter by category">
+            <option value="" data-i18n="filter.cat.all">Category: All</option>
+            <option value="preference" data-i18n="filter.cat.preference">Preference (L2)</option>
+            <option value="tip" data-i18n="filter.cat.tip">Engineering Tip (L2)</option>
+            <option value="troubleshooting" data-i18n="filter.cat.troubleshooting">Troubleshooting (L2)</option>
+            <option value="runbook" data-i18n="filter.cat.runbook">Runbook (L2)</option>
+            <option value="rollout" data-i18n="filter.cat.rollout">Session Rollout (L2)</option>
+            <option value="note" data-i18n="filter.cat.note">Quick Note (L2)</option>
+            <option value="task_group" data-i18n="filter.cat.task_group">Task Group (L1)</option>
+          </select>
+          <select id="agent" aria-label="Filter by source agent">
+            <option value="" data-i18n="filter.agent.all">Source: All</option>
+            <option value="agy">Antigravity</option>
+            <option value="codex">Codex</option>
+            <option value="stage2" data-i18n="filter.agent.stage2">Stage-2 Consolidation</option>
+            <option value="manual" data-i18n="filter.agent.manual">Manual</option>
+          </select>
+          <select id="scope-filter" aria-label="Filter by applicability scope">
+            <option value="" data-i18n="filter.scope.all">Scope: All</option>
+            <option value="for:agy" data-i18n="filter.scope.forAgy">Visible in AGY</option>
+            <option value="for:codex" data-i18n="filter.scope.forCodex">Visible in Codex</option>
+            <option value="app:universal" data-i18n="filter.scope.universal">Universal</option>
+            <option value="app:agy_only" data-i18n="filter.scope.agyOnly">AGY Only</option>
+            <option value="app:codex_only" data-i18n="filter.scope.codexOnly">Codex Only</option>
+            <option value="app:unknown" data-i18n="filter.scope.unknown">Unreviewed (unknown)</option>
+          </select>
+          <select id="status" aria-label="Filter by status">
+            <option value="active" data-i18n="filter.status.active">Status: Active</option>
+            <option value="archived" data-i18n="filter.status.archived">Status: Archived</option>
+            <option value="all" data-i18n="filter.status.all">Status: All</option>
+          </select>
+        </div>
+        <div id="special-filter-bar" class="special-filter-bar" hidden>
+          <span id="special-filter-text" data-i18n="memories.coldBanner">Filtering 30-day zero-recall cold records</span>
+          <button class="btn sm" id="clear-special-filter" type="button" data-i18n="memories.exitSpecial">Exit Filter</button>
+        </div>
+      </div>
+
+      <div class="split">
+        <div class="card pane-card">
+          <div class="pane-head">
+            <span class="pane-head-title" data-i18n="memories.results">Matches</span>
+            <span class="subtle" id="count">0</span>
+          </div>
+          <div class="items" id="items"></div>
+        </div>
+
+        <div class="card detail-card">
+          <div class="pane-head">
+            <span class="pane-head-title" id="editor-title" data-i18n="memories.editorTitle">Memory Details</span>
+            <span id="record-state"></span>
+          </div>
+          <div class="detail-scroll">
+            <div id="record-metadata" class="meta" style="overflow-wrap:anywhere" hidden></div>
+            <div id="attach-group-box" class="attach-group-box" hidden>
+              <span style="color:var(--ink-secondary);font-weight:550" data-i18n="memories.attachLabel">Attach to L1 Group:</span>
+              <div class="attach-inline-controls">
+                <select id="attach-group-select" aria-label="Target L1 task group"></select>
+                <button class="btn sm" id="attach-group-btn" type="button" data-i18n="memories.attachBtn">Attach Link</button>
+              </div>
+            </div>
+            <div id="readonly-banner" class="callout" hidden data-i18n-html="memories.readonlyHtml">
+              <strong>L1 Shared Handbook Section (Read-Only)</strong> · Maintained by Stage-2 consolidation.
+            </div>
+
+            <div class="field">
+              <div class="field-label"><span data-i18n="editor.title">Title</span></div>
+              <input id="title" data-i18n-placeholder="editor.titlePh" placeholder="One-line summary">
+            </div>
+
+            <div class="row-3">
+              <div class="field">
+                <div class="field-label"><span data-i18n="editor.cat">Category (Directory)</span></div>
+                <select id="edit-category">
+                  <option value="note" data-i18n="editor.cat.note">Note (L2 · notes/)</option>
+                  <option value="troubleshooting" data-i18n="editor.cat.troubleshooting">Troubleshooting (L2 · notes/)</option>
+                  <option value="preference" data-i18n="editor.cat.preference">Preference (L2 · notes/)</option>
+                  <option value="tip" data-i18n="editor.cat.tip">Engineering Tip (L2 · notes/)</option>
+                  <option value="runbook" data-i18n="editor.cat.runbook">Runbook (L2 · runbooks/&lt;slug&gt;/SKILL.md)</option>
+                  <option value="rollout" data-i18n="editor.cat.rollout">Rollout (L2 · rollouts/)</option>
+                  <option value="task_group" disabled hidden data-i18n="editor.cat.task_group">Task Group (L1 · MEMORY.md · Read-Only)</option>
+                </select>
+                <div class="field-hint" id="category-hint"></div>
+              </div>
+              <div class="field">
+                <div class="field-label"><span data-i18n="editor.scope">Client Scope</span></div>
+                <select id="edit-applicability">
+                  <option value="universal" data-i18n="editor.scope.universal">Universal (default)</option>
+                  <option value="agy_only" data-i18n="editor.scope.agyOnly">Antigravity Only</option>
+                  <option value="codex_only" data-i18n="editor.scope.codexOnly">Codex Only</option>
+                  <option value="unknown" data-i18n="editor.scope.unknown">Unreviewed (unknown)</option>
+                </select>
+                <div class="field-hint" data-i18n-html="editor.scopeHintHtml"><code>unknown</code> stays searchable but is not auto-promoted to L0.</div>
+              </div>
+              <div class="field">
+                <div class="field-label"><span data-i18n="editor.ws">Workspace Path (optional)</span></div>
+                <input id="edit-workspace" data-i18n-placeholder="editor.wsPh" placeholder="/Users/you/workspace/my-project">
+                <div class="field-hint" data-i18n="editor.wsHint">Routes to the matching L1 group and boosts search affinity.</div>
+              </div>
+            </div>
+
+            <div class="field">
+              <div class="field-label"><span data-i18n="editor.tags">Tags (comma-separated, optional)</span></div>
+              <input id="tags" data-i18n-placeholder="editor.tagsPh" placeholder="macos, sqlite, networking">
+            </div>
+
+            <div class="field" style="flex:1;display:flex;flex-direction:column;min-height:0">
+              <div class="field-label">
+                <span data-i18n="editor.body">Content (Markdown)</span>
+                <span class="subtle" id="source-file-label"></span>
+              </div>
+              <textarea id="body" class="editor-textarea" data-i18n-placeholder="editor.bodyPh" placeholder="Record context, root cause, verified commands, or caveats…"></textarea>
+            </div>
+
+            <div class="actions">
+              <button class="btn primary" id="save" type="button" data-i18n="editor.save">Save Changes</button>
+              <button class="btn" id="cancel-new" type="button" hidden data-i18n="editor.cancelNew">Cancel</button>
+              <button class="btn" id="promote-runbook-btn" type="button" hidden data-i18n="editor.promote" data-i18n-title="editor.promoteTitle">Promote to Runbook</button>
+              <button class="btn" id="archive" type="button" data-i18n="editor.archive">Archive</button>
+              <button class="btn danger push" id="delete" type="button" data-i18n="editor.delete">Delete Permanently</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. Core Rules (L0) ==================== -->
+    <section id="rules" class="view" hidden>
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1 data-i18n="rules.title">Core Rules (L0)</h1>
+          <p data-i18n="rules.sub">Single-source compilation from Shared Base + Client-Specific Overlays</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn ghost sm" id="rules-open-history" type="button" data-i18n="explorer.historyBtn">History / Diff</button>
+          <button class="btn ghost sm" id="toggle-rule-help" type="button" data-i18n="rules.helpBtn">How It Works</button>
+          <button class="btn" id="toggle-rule-mode" type="button" data-i18n="rules.rawModeBtn">Switch to Bulk Text</button>
+        </div>
+      </div>
+
+      <div id="rule-help-box" class="help-Popover" hidden>
+        <div data-i18n-html="rules.help1Html"></div>
+        <div data-i18n-html="rules.help2Html"></div>
+        <div data-i18n-html="rules.help3Html"></div>
+      </div>
+
+      <div class="sync-targets-bar">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <strong style="color:var(--ink-secondary)" data-i18n="rules.targetsLabel">Enabled Sync Targets:</strong>
+          <span id="target-files-list"><span class="subtle" data-i18n="explorer.loading">Loading…</span></span>
+        </div>
+        <button class="btn ghost sm" id="rules-view-l0-doc" type="button" data-i18n="rules.viewDocBtn">Open Full L0 in Tree →</button>
+      </div>
+      <div id="rules-budget-strip" class="budget-strip" hidden></div>
+      <div id="rules-near-dup-strip" class="near-dup-strip" hidden></div>
+
+      <div class="l0-parent-shell">
+        <div class="l0-parent-head">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+            <div class="view-seg" id="rules-view-seg">
+              <button class="view-seg-btn active" data-rule-view="shared" type="button">
+                <span data-i18n="rules.tab.shared">Shared Base</span>
+                <span class="view-seg-tag" data-i18n="rules.tab.editable">Editable</span>
+              </button>
+              <button class="view-seg-btn" data-rule-view="agy_only" type="button">
+                <span data-i18n="rules.tab.agyOnly">AGY Overlay</span>
+                <span class="view-seg-tag" data-i18n="rules.tab.editable">Editable</span>
+              </button>
+              <button class="view-seg-btn" data-rule-view="codex_only" type="button">
+                <span data-i18n="rules.tab.codexOnly">Codex Overlay</span>
+                <span class="view-seg-tag" data-i18n="rules.tab.localReady">Local Ready</span>
+              </button>
+              <button class="view-seg-btn" data-rule-view="agy" type="button">
+                <span data-i18n="rules.tab.agyPreview">AGY Compiled</span>
+                <span class="view-seg-tag" data-i18n="rules.tab.readonly">Read-Only</span>
+              </button>
+              <button class="view-seg-btn" data-rule-view="codex" type="button">
+                <span data-i18n="rules.tab.codexPreview">Codex Compiled</span>
+                <span class="view-seg-tag" data-i18n="rules.tab.readonly">Read-Only</span>
+              </button>
+            </div>
+            <span class="tier-tag tier-l0" id="rules-doc-badge" data-i18n="rules.docBadge">Editable Rule Source</span>
+            <code id="rules-doc-path" style="color:var(--muted)">index/summary_shared.md</code>
+          </div>
+          <span class="subtle" id="rules-doc-sub"></span>
+        </div>
+
+        <div class="l0-view-desc" id="rules-view-desc" style="margin-bottom:10px"></div>
+        <div id="rules-readonly-banner" class="callout" style="margin-bottom:10px" hidden></div>
+
+        <div class="rule-grid">
+          <div class="rule-card">
+            <div class="rule-card-head">
+              <h2>
+                <span data-i18n-html="rules.tipsTitleHtml">Engineering Tips <code>## General Tips</code></span>
+                <span class="badge cat-tip" id="tips-count-badge">0</span>
+              </h2>
+              <p data-i18n="rules.tipsSub">Invariants for code edits, testing, safety redlines, and deployment checks</p>
+            </div>
+
+            <div id="tips-visual-pane">
+              <div class="rule-list" id="tips-list"></div>
+              <div class="rule-add-row" id="tips-add-row">
+                <input id="add-tip-input" data-i18n-placeholder="rules.addTipPh" placeholder="Add a new top-level engineering tip and press Enter…">
+                <button class="btn" id="add-tip-btn" type="button" data-i18n="rules.addBtn">Add</button>
+              </div>
+            </div>
+
+            <div id="tips-raw-pane" class="rule-raw-wrap" hidden>
+              <div class="field-hint" style="margin-bottom:5px" data-i18n="rules.rawHint">One top-level rule per line; lines indented with 2 spaces attach as sub-bullets.</div>
+              <textarea id="tips" data-i18n-placeholder="rules.tipsRawPh" placeholder="One engineering tip per line…"></textarea>
+            </div>
+          </div>
+
+          <div class="rule-card">
+            <div class="rule-card-head">
+              <h2>
+                <span data-i18n-html="rules.prefsTitleHtml">User Preferences <code>## User preferences</code></span>
+                <span class="badge cat-preference" id="prefs-count-badge">0</span>
+              </h2>
+              <p data-i18n="rules.prefsSub">Response style, language habits, workflow and environment preferences</p>
+            </div>
+
+            <div id="prefs-visual-pane">
+              <div class="rule-list" id="prefs-list"></div>
+              <div class="rule-add-row" id="prefs-add-row">
+                <input id="add-pref-input" data-i18n-placeholder="rules.addPrefPh" placeholder="Add a new top-level preference and press Enter…">
+                <button class="btn" id="add-pref-btn" type="button" data-i18n="rules.addBtn">Add</button>
+              </div>
+            </div>
+
+            <div id="prefs-raw-pane" class="rule-raw-wrap" hidden>
+              <div class="field-hint" style="margin-bottom:5px" data-i18n="rules.rawHint">One top-level rule per line; lines indented with 2 spaces attach as sub-bullets.</div>
+              <textarea id="preferences" data-i18n-placeholder="rules.prefsRawPh" placeholder="One user preference per line…"></textarea>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="save-bar">
+        <div>
+          <strong id="rules-dirty-hint" style="font-size:12px" data-i18n="rules.dirtyClean">✓ Rules saved and in sync with disk</strong>
+          <div class="subtle" id="rules-save-subhint" data-i18n="rules.saveSubhint">Host instruction files are backed up to sync/backups/ before updating managed blocks.</div>
+        </div>
+        <button class="btn primary" id="save-rules" type="button" data-i18n="rules.saveBtn">Save &amp; Sync Targets</button>
+      </div>
+    </section>
+
+    <!-- ==================== 4. Schedule, Audit & Privacy ==================== -->
+    <section id="privacy" class="view" hidden>
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1 data-i18n="privacy.title">Schedule, Audit &amp; Privacy</h1>
+          <p data-i18n="privacy.sub">Manage macOS launchd automation, cross-tier link integrity, and session opt-out</p>
+        </div>
+      </div>
+
+      <div id="metrics" class="metrics"></div>
+      <div id="privacy-budget-strip" class="budget-strip" hidden></div>
+
+      <div class="ops-grid">
+        <div class="card op-card">
+          <div>
+            <h3 data-i18n="ops.scanTitle">1. Scan Idle Sessions → L2</h3>
+            <p id="op-scan-desc" data-i18n="ops.scanDesc">Extract reusable findings from idle conversations into L2 records.</p>
+          </div>
+          <button class="btn" id="scan" type="button" data-i18n="ops.scanBtn">Scan Now</button>
+        </div>
+        <div class="card op-card">
+          <div>
+            <h3 data-i18n="ops.consTitle">2. Consolidate L2 → L1/L0</h3>
+            <p id="op-consolidate-desc" data-i18n="ops.consDesc">Distill pending L2 changes into MEMORY.md and L0 routing immediately.</p>
+          </div>
+          <div class="op-btn-row">
+            <button class="btn" id="consolidate-preview" type="button" data-i18n="ops.consPreviewBtn" data-i18n-title="ops.consPreviewTitle">Preview Diff</button>
+            <button class="btn primary" id="consolidate" type="button" data-i18n="ops.consBtn">Consolidate Now</button>
+          </div>
+        </div>
+        <div class="card op-card">
+          <div>
+            <h3 data-i18n="ops.syncTitle">3. Sync L0 → Host Targets</h3>
+            <p data-i18n="ops.syncDesc">Refresh managed instruction blocks in configured AGENTS.md targets.</p>
+          </div>
+          <button class="btn" id="sync" type="button" data-i18n="ops.syncBtn">Sync Instructions</button>
+        </div>
+        <div class="card op-card">
+          <div>
+            <h3 data-i18n="ops.reindexTitle">4. Rebuild SQLite Index</h3>
+            <p data-i18n="ops.reindexDesc">Re-sync FTS5 index after manually editing Markdown files on disk.</p>
+          </div>
+          <button class="btn" id="reindex" type="button" data-i18n="ops.reindexBtn">Reindex</button>
+        </div>
+      </div>
+
+      <div class="card schedule-card" id="schedule-card">
+        <div class="schedule-head">
+          <div>
+            <h2 data-i18n="sched.title">Automation Schedule &amp; Memory Language</h2>
+            <p data-i18n-html="sched.subHtml">Saved to <code>config.json</code> and hot-reloaded into macOS <code>launchd</code> agents</p>
+          </div>
+          <span id="sched-launchd-pill"><span class="status-pill status-readonly" data-i18n="sched.loading">Loading…</span></span>
+        </div>
+
+        <div class="schedule-grid">
+          <div class="schedule-box">
+            <div class="schedule-box-title">
+              <span data-i18n="sched.stage1Title">Stage-1 · Session Scan (→ L2)</span>
+              <span class="badge cat-tip">local.trimemory.scan</span>
+            </div>
+
+            <div class="schedule-field">
+              <label for="sched-scan-min" data-i18n="sched.scanInterval">Background Scan Interval</label>
+              <div class="input-unit-row">
+                <input type="number" id="sched-scan-min" min="5" max="1440" step="5" value="30">
+                <span class="unit-tag" data-i18n="sched.minUnit">min / run (5 ~ 1440)</span>
+              </div>
+              <div class="quick-chips" id="scan-preset-chips">
+                <button class="quick-chip" data-scan-preset="15" type="button">15m</button>
+                <button class="quick-chip active" data-scan-preset="30" type="button">30m</button>
+                <button class="quick-chip" data-scan-preset="60" type="button">1h</button>
+                <button class="quick-chip" data-scan-preset="120" type="button">2h</button>
+              </div>
+            </div>
+
+            <div class="schedule-field">
+              <label for="sched-idle-min" data-i18n="sched.idleThreshold">Idle Threshold (avoids mid-chat extraction)</label>
+              <div class="input-unit-row">
+                <input type="number" id="sched-idle-min" min="5" max="1440" step="5" value="120">
+                <span class="unit-tag" data-i18n="sched.minutes">min</span>
+              </div>
+              <div class="quick-chips" id="idle-preset-chips">
+                <button class="quick-chip" data-idle-preset="30" type="button">30m</button>
+                <button class="quick-chip" data-idle-preset="60" type="button">1h</button>
+                <button class="quick-chip active" data-idle-preset="120" type="button">2h</button>
+                <button class="quick-chip" data-idle-preset="240" type="button">4h</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="schedule-box">
+            <div class="schedule-box-title">
+              <span class="schedule-title-with-tip">
+                <span data-i18n="sched.stage2Title">Stage-2 · Daily Consolidation (L2 → L1 &amp; L0)</span>
+                <span class="info-tip" tabindex="0" aria-label="On-demand consolidation info">
+                  <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                  <span class="info-tip-pop" role="tooltip" data-i18n-html="sched.tipHtml"></span>
+                </span>
+              </span>
+              <span class="badge cat-task_group">local.trimemory.consolidate</span>
+            </div>
+
+            <div class="schedule-field">
+              <label for="sched-cons-hour" data-i18n="sched.consTime">Daily Consolidation Time (24-hour)</label>
+              <div class="time-select-row">
+                <select id="sched-cons-hour" aria-label="Consolidation hour"></select>
+                <span class="time-colon">:</span>
+                <select id="sched-cons-minute" aria-label="Consolidation minute"></select>
+              </div>
+              <div class="quick-chips" id="cons-preset-chips">
+                <button class="quick-chip" data-cons-preset="02:00" type="button">02:00</button>
+                <button class="quick-chip active" data-cons-preset="04:00" type="button">04:00</button>
+                <button class="quick-chip" data-cons-preset="06:00" type="button">06:00</button>
+                <button class="quick-chip" data-cons-preset="23:30" type="button">23:30</button>
+              </div>
+            </div>
+
+            <div class="schedule-field">
+              <label for="sched-language" data-i18n="sched.langLabel">Memory Output Language (Stage-1 / Stage-2)</label>
+              <select id="sched-language" aria-label="Memory output language">
+                <option value="auto" data-i18n="sched.langAuto">Auto (match session language)</option>
+                <option value="en" data-i18n="sched.langEn">English</option>
+                <option value="zh" data-i18n="sched.langZh">Simplified Chinese</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div id="last-runs-strip" class="runs-strip" hidden></div>
+        <div id="telemetry-strip" class="telemetry-strip" hidden></div>
+
+        <div class="schedule-foot">
+          <div>
+            <strong id="sched-dirty-hint" style="font-size:12px"></strong>
+            <div class="subtle" id="sched-sub-hint"></div>
+          </div>
+          <button class="btn primary" id="save-schedule" type="button" data-i18n="sched.saveBtn">Save &amp; Reload Schedule</button>
+        </div>
+      </div>
+
+      <div class="card schedule-card" id="audit-card">
+        <div class="schedule-head">
+          <div>
+            <h2 data-i18n="audit.title">Health Audit &amp; Recall Heat</h2>
+            <p data-i18n="audit.sub">Zero-LLM verification of L0→L1→L2 links, attachable orphans, bloated groups, and recall counts</p>
+          </div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+            <span id="audit-health-pill"><span class="status-pill status-readonly" data-i18n="audit.checking">Checking…</span></span>
+            <label class="checkbox-inline" id="audit-unscoped-wrap" hidden>
+              <input type="checkbox" id="audit-include-unscoped">
+              <span id="audit-unscoped-label" data-i18n="audit.unscoped">Include high-confidence unscoped orphans</span>
+            </label>
+            <button class="btn sm" id="audit-fix-btn" type="button" hidden data-i18n="audit.fixBtn">Auto-Fix Links &amp; Orphans</button>
+            <button class="btn sm" id="audit-purge-preview-btn" type="button" data-i18n="audit.purgePreviewBtn" data-i18n-title="audit.purgePreviewTitle">Purge / Prune Preview</button>
+            <button class="btn sm" id="audit-eval-search-btn" type="button" data-i18n="audit.evalSearchBtn" data-i18n-title="audit.evalSearchTitle">Search Recall Check</button>
+          </div>
+        </div>
+        <div id="audit-summary-body" class="subtle" data-i18n="audit.loading">Loading hierarchy references and recall stats…</div>
+        <div id="audit-tool-result" class="audit-tool-result" hidden></div>
+      </div>
+
+      <div class="card privacy-card">
+        <div class="privacy-head">
+          <div>
+            <h2 data-i18n="sessions.title">Tracked Sessions &amp; Privacy Opt-Out</h2>
+            <div class="subtle" data-i18n-html="sessions.subHtml">Sessions with <code>#nomem</code> or excluded below purge uncommitted drafts immediately and are skipped permanently; internal subagents are auto-filtered.</div>
+          </div>
+          <div class="pill-tabs" id="session-tabs">
+            <button class="pill-tab active" data-sfilter="all" type="button" data-i18n="sessions.tab.all">All</button>
+            <button class="pill-tab" id="session-tab-failed" data-sfilter="failed" type="button" data-i18n="sessions.tab.failed">Failed / Backoff</button>
+            <button class="pill-tab" data-sfilter="ignored" type="button" data-i18n="sessions.tab.ignored">Excluded</button>
+            <button class="pill-tab" data-sfilter="normal" type="button" data-i18n="sessions.tab.normal">Tracking</button>
+            <button class="pill-tab" data-sfilter="skipped" type="button" data-i18n="sessions.tab.skipped">Auto-Skipped</button>
+          </div>
+        </div>
+
+        <div id="sessions"></div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="history-backdrop" class="drawer-backdrop" hidden></div>
+<aside id="history-drawer" class="history-drawer" role="dialog" aria-modal="true" aria-labelledby="history-drawer-title" hidden>
+  <div class="drawer-head">
+    <div>
+      <h2 id="history-drawer-title" data-i18n="history.title">Consolidation History &amp; Snapshot Diff</h2>
+      <div class="subtle" data-i18n-html="history.subHtml">Compare <code>index/.backups/</code> pre-consolidation snapshots against current files (read-only)</div>
+    </div>
+    <button class="btn sm" id="close-history-btn" type="button" data-i18n="history.close">Close (Esc)</button>
+  </div>
+  <div class="drawer-body">
+    <div id="history-changelog-box" class="callout" hidden></div>
+    <div class="drawer-toolbar">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <strong style="font-size:11.5px;color:var(--ink-secondary)" data-i18n="history.baseline">Baseline Snapshot:</strong>
+        <select id="history-stamp-select" aria-label="Baseline snapshot timestamp"></select>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+        <span id="history-diff-stats" class="subtle"></span>
+        <div class="view-seg">
+          <button class="view-seg-btn active" id="history-tier-l1" type="button">L1 · MEMORY.md</button>
+          <button class="view-seg-btn" id="history-tier-l0" type="button">L0 · summary_shared.md</button>
+        </div>
+      </div>
+    </div>
+    <div id="history-diff-body" class="diff-viewer"><div class="empty" data-i18n="history.loading">Loading consolidation snapshots…</div></div>
+  </div>
+</aside>
+
+<div id="preview-backdrop" class="drawer-backdrop" hidden></div>
+<aside id="preview-drawer" class="history-drawer" role="dialog" aria-modal="true" aria-labelledby="preview-drawer-title" hidden>
+  <div class="drawer-head">
+    <div>
+      <h2 id="preview-drawer-title" data-i18n="preview.title">Governance Preview</h2>
+      <div class="subtle" id="preview-drawer-sub" data-i18n="preview.sub">Dry-run preview with zero disk writes; review before applying</div>
+    </div>
+    <div style="display:flex;align-items:center;gap:8px">
+      <button class="btn primary sm" id="preview-apply-btn" type="button" hidden data-i18n="preview.apply">Confirm &amp; Apply</button>
+      <button class="btn sm" id="close-preview-btn" type="button" data-i18n="history.close">Close (Esc)</button>
+    </div>
+  </div>
+  <div class="drawer-body">
+    <div id="preview-meta-box" class="callout" hidden></div>
+    <div id="preview-toolbar" class="drawer-toolbar" hidden>
+      <div id="preview-toolbar-left" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"></div>
+      <div class="view-seg" id="preview-tier-seg">
+        <button class="view-seg-btn active" id="preview-tier-l1" type="button">L1 · MEMORY.md</button>
+        <button class="view-seg-btn" id="preview-tier-l0" type="button">L0 · summary_shared.md</button>
+      </div>
+    </div>
+    <div id="preview-body" class="diff-viewer"><div class="empty" data-i18n="preview.loading">Generating preview…</div></div>
+  </div>
+</aside>
+
+<div class="toast" id="toast" hidden></div>
+
+<script src="/static/i18n.js"></script>
+<script src="/static/app.js"></script>
+</body>
+</html>

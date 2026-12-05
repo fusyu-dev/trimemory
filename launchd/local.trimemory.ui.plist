@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>Label</key><string>local.trimemory.ui</string>
+  <key>ProgramArguments</key><array><string>/usr/bin/python3</string><string>__TRIMEMORY_REPO__/bin/trimemory</string><string>--home</string><string>__TRIMEMORY_HOME__</string><string>ui</string><string>--port</string><string>18930</string><string>--no-open</string></array>
+  <key>WorkingDirectory</key><string>__USER_HOME__</string>
+  <key>EnvironmentVariables</key><dict>
+    <key>TRIMEMORY_HOME</key><string>__TRIMEMORY_HOME__</string>
+    <key>HOME</key><string>__USER_HOME__</string>
+    <key>PATH</key><string>__USER_HOME__/.local/bin:/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin:/usr/sbin:/sbin</string>
+  </dict>
+  <key>RunAtLoad</key><true/>
+  <key>KeepAlive</key><true/>
+  <key>ThrottleInterval</key><integer>5</integer>
+  <key>StandardOutPath</key><string>__TRIMEMORY_HOME__/sync/logs/ui.stdout.log</string>
+  <key>StandardErrorPath</key><string>__TRIMEMORY_HOME__/sync/logs/ui.stderr.log</string>
+</dict></plist>

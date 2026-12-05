@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-macos:
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.9", "3.12"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Check SQLite FTS5 trigram support
+        run: |
+          python3 -c 'import sqlite3; c=sqlite3.connect(":memory:"); c.execute("CREATE VIRTUAL TABLE t USING fts5(x, tokenize=\"trigram\")"); c.close()'
+
+      - name: Validate Web UI JavaScript syntax
+        run: |
+          node --check src/trimemory/ui/static/i18n.js
+          node --check src/trimemory/ui/static/app.js
+
+      - name: Run unit test suite (isolated sandbox)
+        run: |
+          PYTHONPATH=src python3 -W default -m unittest discover -s tests

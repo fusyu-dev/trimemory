@@ -1,0 +1,29 @@
+# Python bytecode, build artifacts & caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+build/
+dist/
+*.egg-info/
+.venv/
+venv/
+.env
+
+# Local backups & OS metadata
+.backups/
+.DS_Store
+
+# Never commit personal runtime memory data into the code repository
+runtime_data/
+*.db
+*.sqlite*
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+.migration-backup-*
+.trimemory*
+.agent-memory*
+*.bak

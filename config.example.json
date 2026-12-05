@@ -1,0 +1,91 @@
+{
+  "version": 1,
+  "strategy": "three_tier",
+  "language": "auto",
+  "stage1_provider": {
+    "type": "openai-responses",
+    "model": "gpt-4.1-mini",
+    "base_url": "https://api.openai.com/v1",
+    "api_key": "",
+    "api_key_env": "OPENAI_API_KEY",
+    "cli_bin": "",
+    "reasoning_effort": "",
+    "strict_schema": true,
+    "timeout_sec": 300,
+    "extra_headers": {}
+  },
+  "stage2_provider": {
+    "type": "openai-responses",
+    "model": "gpt-4.1",
+    "base_url": "https://api.openai.com/v1",
+    "api_key": "",
+    "api_key_env": "OPENAI_API_KEY",
+    "cli_bin": "",
+    "reasoning_effort": "",
+    "strict_schema": true,
+    "timeout_sec": 300,
+    "extra_headers": {}
+  },
+  "provider_presets": {
+    "openai_responses": {
+      "type": "openai-responses",
+      "base_url": "https://api.openai.com/v1",
+      "api_key_env": "OPENAI_API_KEY",
+      "model": "gpt-4.1",
+      "reasoning_effort": "",
+      "timeout_sec": 300
+    },
+    "openai_chat": {
+      "type": "openai-chat",
+      "base_url": "https://api.openai.com/v1",
+      "api_key_env": "OPENAI_API_KEY",
+      "model": "gpt-4.1-mini",
+      "strict_schema": true,
+      "timeout_sec": 300
+    },
+    "codex_cli": {
+      "type": "codex-cli",
+      "model": "o4-mini",
+      "timeout_sec": 600
+    },
+    "claude_cli": {
+      "type": "claude-cli",
+      "model": "claude-sonnet-4-5",
+      "timeout_sec": 600
+    },
+    "agy_cli": {
+      "type": "agy-cli",
+      "model": "gemini-2.5-pro",
+      "reasoning_effort": "medium",
+      "timeout_sec": 1800
+    }
+  },
+  "ingest": {
+    "idle_seconds": 7200,
+    "max_scan_per_run": 4,
+    "enabled_adapters": [
+      "agy",
+      "codex"
+    ],
+    "agy_brain_dir": "",
+    "codex_home_dir": "",
+    "exclude_all_codex_exec": false,
+    "codex_delegated_markers": [
+      "Code Review Subagent",
+      "Architecture Review Subagent",
+      "Engineering Subagent",
+      "代码审查 Subagent",
+      "架构审查 Subagent"
+    ]
+  },
+  "schedule": {
+    "scan_interval_minutes": 30,
+    "consolidate_hour": 4,
+    "consolidate_minute": 0
+  },
+  "instruction_targets": [
+    "~/.gemini/config/AGENTS.md",
+    "~/.codex/AGENTS.md"
+  ],
+  "target_views": {}
+}
