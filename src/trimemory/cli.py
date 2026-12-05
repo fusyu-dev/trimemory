@@ -947,7 +947,8 @@ def _execute(args: argparse.Namespace) -> Any:
                 capture_output=True, text=True, check=True, env=env,
             )
             daemon_pid = int(json.loads(launched.stdout.strip())["pid"])
-            for _ in range(30):
+            deadline = time.monotonic() + 10.0
+            while time.monotonic() < deadline:
                 if probe_running_ui(port, home):
                     pid_file.parent.mkdir(parents=True, exist_ok=True)
                     pid_file.write_text(
@@ -964,7 +965,13 @@ def _execute(args: argparse.Namespace) -> Any:
                 os.kill(daemon_pid, signal.SIGTERM)
             except OSError:
                 pass
-            raise OSError(f"failed to start UI server on 127.0.0.1:{port}; check {ui_log}")
+            log_tail = ""
+            try:
+                log_tail = ui_log.read_text(encoding="utf-8", errors="replace").strip()[-600:]
+            except OSError:
+                pass
+            detail = f" ({log_tail})" if log_tail else ""
+            raise OSError(f"failed to start UI server on 127.0.0.1:{port}; check {ui_log}{detail}")
 
         serve_ui(memory_home=home, port=args.port, open_browser=not args.no_open)
         return None

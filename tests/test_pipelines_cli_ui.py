@@ -1346,8 +1346,9 @@ context.__runAssertions().catch(err => { console.error(err); process.exit(1); })
         launcher = self.root / ".local/bin/trimemory"
         started = subprocess.run(
             [str(launcher), "--home", str(resolved_home), "ui", "--port", str(port), "--detach", "--no-open"],
-            env=env, capture_output=True, text=True, check=True,
+            env=env, capture_output=True, text=True, check=False,
         )
+        self.assertEqual(started.returncode, 0, msg=started.stderr or started.stdout)
         old_pid = json.loads(started.stdout)["pid"]
         pid_file = resolved_home / "sync/ui.pid"
         self.assertTrue(pid_file.is_file())

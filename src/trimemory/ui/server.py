@@ -1378,8 +1378,9 @@ def probe_running_ui(port: int, memory_home: str | Path | None = None) -> bool:
         f"http://127.0.0.1:{port}/api/stats",
         headers={"Host": f"127.0.0.1:{port}"},
     )
+    opener = urllib.request.build_opener(urllib.request.ProxyHandler({}))
     try:
-        with urllib.request.urlopen(req, timeout=0.8) as resp:
+        with opener.open(req, timeout=1.5) as resp:
             data = json.loads(resp.read().decode("utf-8"))
         return Path(data.get("memory_home", "")).resolve() == home.resolve()
     except (OSError, ValueError, TypeError):
