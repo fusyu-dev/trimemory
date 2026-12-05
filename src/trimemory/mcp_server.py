@@ -325,7 +325,7 @@ class TriMemoryMCPServer:
         return result
 
     def _memory_save_note(self, args: dict[str, Any]) -> dict[str, Any]:
-        from .ui.server import _edit_record
+        from .storage.record_edit import edit_record
 
         if self.read_only:
             raise ValueError("memory_save_note is disabled in read-only mode")
@@ -338,7 +338,7 @@ class TriMemoryMCPServer:
             raise ValueError("invalid category")
         if data["applicability"] not in VALID_APPLICABILITIES:
             raise ValueError("invalid applicability")
-        record = _edit_record(data)
+        record = edit_record(data)
         record.source_agent = self.source_agent or "gemini_app"
         try:
             with StateManager(memory_home=self.memory_home).lock("consolidate", timeout=5.0):
