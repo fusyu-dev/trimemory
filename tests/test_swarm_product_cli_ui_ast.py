@@ -25,7 +25,7 @@ from trimemory.config import AppConfig, save_config
 from trimemory.models import ConsolidationPatch, MemoryRecord
 from trimemory.storage import StateManager, StorageEngine
 from trimemory.ui import create_ui_server
-from trimemory.ui.server import STATIC_DIR
+from trimemory.ui.server import STATIC_CSS_FILES, STATIC_DIR, STATIC_JS_FILES
 
 
 def _scan_python39_violations(source: str, rel_path: str) -> list[str]:
@@ -443,8 +443,15 @@ class WebUiGovernanceAndVmContractTests(IsolatedMemoryTestCase):
 
     def test_static_dom_ids_100_percent_present_and_dark_light_css_variables(self) -> None:
         html = (STATIC_DIR / "index.html").read_text(encoding="utf-8")
-        js = (STATIC_DIR / "app.js").read_text(encoding="utf-8")
-        css = (STATIC_DIR / "styles.css").read_text(encoding="utf-8")
+        js = "\n".join(
+            (STATIC_DIR / rel).read_text(encoding="utf-8")
+            for rel in STATIC_JS_FILES
+            if rel != "i18n.js"
+        )
+        css = "\n".join(
+            (STATIC_DIR / rel).read_text(encoding="utf-8")
+            for rel in STATIC_CSS_FILES
+        )
 
         html_ids = set(re.findall(r'\bid=["\']([^"\']+)["\']', html))
         js_static_ids = set(re.findall(r'\$\(\s*["\']([^"\']+)["\']\s*\)', js))
@@ -457,19 +464,27 @@ class WebUiGovernanceAndVmContractTests(IsolatedMemoryTestCase):
 
     @unittest.skipUnless(shutil.which("node"), "Node.js required for VM UI verification")
     def test_app_js_vm_headless_guard_and_governance_renderers(self) -> None:
-        i18n_js_path = STATIC_DIR / "i18n.js"
-        app_js_path = STATIC_DIR / "app.js"
+        js_paths = [STATIC_DIR / rel for rel in STATIC_JS_FILES]
         script = r"""
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const vm = require('node:vm');
 
-const i18nCode = fs.readFileSync(process.argv[1], 'utf8');
-const code = fs.readFileSync(process.argv[2], 'utf8');
+const jsFiles = process.argv.slice(1).map(p => [path.basename(p), fs.readFileSync(p, 'utf8')]);
+const appOnlyFiles = jsFiles.filter(([name]) => name !== 'i18n.js');
 
-// A. Pure headless load with NO document / NO window must not throw
+// A. Pure headless load with NO document / NO window must not throw (both without and with i18n.js)
+const bareNoI18nCtx = { console, setTimeout, clearTimeout, Promise };
+vm.createContext(bareNoI18nCtx);
+for (const [filename, code] of appOnlyFiles) {
+  vm.runInContext(code, bareNoI18nCtx, { filename });
+}
 const bareCtx = { console, setTimeout, clearTimeout, Promise };
-vm.runInNewContext(code, bareCtx, { filename: 'app.js' });
+vm.createContext(bareCtx);
+for (const [filename, code] of jsFiles) {
+  vm.runInContext(code, bareCtx, { filename });
+}
 
 // B. Full workbench VM verification: budgets, failed sessions, audit governance, and diff rendering (EN + ZH)
 const elements = new Map();
@@ -505,8 +520,10 @@ const uiCtx = {
 };
 uiCtx.globalThis = uiCtx;
 vm.createContext(uiCtx);
-vm.runInContext(i18nCode, uiCtx, { filename: 'i18n.js' });
-vm.runInContext(code + String.raw`
+for (const [filename, code] of jsFiles) {
+  vm.runInContext(code, uiCtx, { filename });
+}
+vm.runInContext(String.raw`
 ;globalThis.__verifyWorkbench = () => {
   const budgetPayload = {
     instruction_sync_pending: true,
@@ -584,10 +601,10 @@ vm.runInContext(code + String.raw`
   assert.match(diffHtml, /diff-hunk/);
   assert.match(diffHtml, /diff-del.*-old line/);
   assert.match(diffHtml, /diff-add.*\+new &lt;escaped&gt; line/);
-};`, uiCtx, { filename: 'app.js' });
+};`, uiCtx, { filename: 'verify-workbench.js' });
 uiCtx.__verifyWorkbench();
 """
-        proc = subprocess.run([shutil.which("node"), "-e", script, str(i18n_js_path), str(app_js_path)], capture_output=True, text=True, timeout=8)
+        proc = subprocess.run([shutil.which("node"), "-e", script, *[str(p) for p in js_paths]], capture_output=True, text=True, timeout=8)
         self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
 
     def test_http_history_diff_orphan_attach_and_cold_archive_beyond_100(self) -> None:

@@ -557,9 +557,9 @@ class GovernanceTelemetryEvalPromoteTests(IsolatedMemoryTestCase):
         cli_ev = json.loads(buf.getvalue())
         self.assertEqual(cli_ev["status"], "ok")
 
-        # Verify app.js new renderers under Node VM (both EN and ZH modes).
-        i18n_js = REPO_ROOT / "src" / "trimemory" / "ui" / "static" / "i18n.js"
-        app_js = REPO_ROOT / "src" / "trimemory" / "ui" / "static" / "app.js"
+        # Verify modular Web UI JS renderers under Node VM (both EN and ZH modes).
+        from trimemory.ui.server import STATIC_DIR, STATIC_JS_FILES
+        js_paths = [str(STATIC_DIR / rel) for rel in STATIC_JS_FILES]
         node_bin = None
         for cand in ("/opt/homebrew/bin/node", "/usr/local/bin/node", "node"):
             try:
@@ -598,8 +598,9 @@ const ctx = {
 };
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-vm.runInContext(fs.readFileSync(process.argv[1], 'utf8'), ctx);
-vm.runInContext(fs.readFileSync(process.argv[2], 'utf8'), ctx);
+for (const p of process.argv.slice(1)) {
+  vm.runInContext(fs.readFileSync(p, 'utf8'), ctx, { filename: p });
+}
 
 // English default checks
 ctx.renderTelemetryStrip({
@@ -645,7 +646,7 @@ ctx.renderAuditToolResult('eval-search', { query_count: 10, top_k: 5, recall_at_
 assert.match(elements['audit-tool-result'].innerHTML, /90\.0%/);
 assert.match(elements['audit-tool-result'].innerHTML, /100\.0%/);
 """
-            proc = subprocess.run([node_bin, "-e", script, str(i18n_js), str(app_js)], capture_output=True, text=True, check=False)
+            proc = subprocess.run([node_bin, "-e", script, *js_paths], capture_output=True, text=True, check=False)
             self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
 
 

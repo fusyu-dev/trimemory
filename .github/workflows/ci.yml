@@ -28,8 +28,9 @@ jobs:
 
       - name: Validate Web UI JavaScript syntax
         run: |
-          node --check src/trimemory/ui/static/i18n.js
-          node --check src/trimemory/ui/static/app.js
+          for f in src/trimemory/ui/static/i18n.js src/trimemory/ui/static/js/*.js src/trimemory/ui/static/app.js; do
+            node --check "$f"
+          done
 
       - name: Run unit test suite (isolated sandbox)
         run: |

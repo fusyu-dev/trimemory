@@ -42,4 +42,10 @@ trimemory = "trimemory.cli:main"
 where = ["src"]
 
 [tool.setuptools.package-data]
-trimemory = ["ui/static/*.html", "ui/static/*.css", "ui/static/*.js"]
+trimemory = [
+  "ui/static/*.html",
+  "ui/static/*.css",
+  "ui/static/*.js",
+  "ui/static/css/*.css",
+  "ui/static/js/*.js",
+]

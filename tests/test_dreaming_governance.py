@@ -1238,16 +1238,14 @@ class DreamingGovernanceTests(IsolatedMemoryTestCase):
 
     @unittest.skipUnless(shutil.which("node"), "Node.js required for browser-free editor execution")
     def test_search_editor_loads_out_of_slice_metadata_and_escapes_html(self) -> None:
-        from trimemory.ui.server import STATIC_DIR
-        i18n_js_path = STATIC_DIR / "i18n.js"
-        app_js_path = STATIC_DIR / "app.js"
+        from trimemory.ui.server import STATIC_DIR, STATIC_JS_FILES
+        js_paths = [str(STATIC_DIR / rel) for rel in STATIC_JS_FILES]
         script = r"""
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const vm = require('node:vm');
 
-const i18nJsCode = fs.readFileSync(process.argv[1], 'utf8');
-const appJsCode = fs.readFileSync(process.argv[2], 'utf8');
+const jsPaths = process.argv.slice(1);
 const elements = new Map();
 const makeEl = id => ({
   id, value: '', innerHTML: '', textContent: '', hidden: false, disabled: false,
@@ -1287,8 +1285,10 @@ const ctx = {
 ctx.window.TriMemoryI18n = undefined;
 ctx.globalThis = ctx;
 vm.createContext(ctx);
-vm.runInContext(i18nJsCode, ctx, { filename: 'i18n.js' });
-vm.runInContext(appJsCode + `\n;globalThis.__testRun = async () => {
+for (const p of jsPaths) {
+  vm.runInContext(fs.readFileSync(p, 'utf8'), ctx, { filename: p });
+}
+vm.runInContext(`\n;globalThis.__testRun = async () => {
   activeGroupTitles = ['Demo Group'];
   await selectRecord(target.id);
   assert.equal(calls[0], 'memories/outside%2F100');
@@ -1309,10 +1309,10 @@ vm.runInContext(appJsCode + `\n;globalThis.__testRun = async () => {
   fill();
   assert.equal($('record-metadata').hidden, true);
   assert.equal($('record-metadata').innerHTML, '');
-};`, ctx, { filename: 'app.js' });
+};`, ctx, { filename: 'test_harness.js' });
 ctx.__testRun().catch(error => { console.error(error); process.exitCode = 1; });
 """
-        result = subprocess.run([shutil.which("node"), "-e", script, str(i18n_js_path), str(app_js_path)], capture_output=True, text=True, timeout=5)
+        result = subprocess.run([shutil.which("node"), "-e", script, *js_paths], capture_output=True, text=True, timeout=5)
         self.assertEqual(result.returncode, 0, result.stderr)
 
     def test_ui_detail_api_returns_metadata_for_record_beyond_first_100(self) -> None:

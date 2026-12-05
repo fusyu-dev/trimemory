@@ -1,0 +1,279 @@
+/* TriMemory — Architectural Stone & Pine Ink Workbench */
+:root {
+  color-scheme: light dark;
+
+  /* Surface & Ink Palette (Cool Architectural Stone + Deep Pine Accent) */
+  --bg: #f4f5f4;
+  --sidebar: #eceeed;
+  --panel: #ffffff;
+  --panel-alt: #f6f8f7;
+  --panel-hover: rgba(18, 23, 22, 0.042);
+  --panel-active: rgba(18, 23, 22, 0.07);
+
+  --ink: #121716;
+  --ink-secondary: #343d3b;
+  --muted: #5a6663;
+  --subtle: #788581;
+
+  --line: rgba(18, 23, 22, 0.085);
+  --line-strong: rgba(18, 23, 22, 0.16);
+  --tree-rail: rgba(18, 23, 22, 0.12);
+
+  /* Deliberate Single Accent (Deep Pine / Spruce Teal) */
+  --primary: #14221f;
+  --primary-hover: #1f332f;
+  --primary-fg: #ffffff;
+  --accent: #0f6b5b;
+  --accent-soft: rgba(15, 107, 91, 0.085);
+  --accent-border: rgba(15, 107, 91, 0.28);
+  --primary-soft: rgba(15, 107, 91, 0.08);
+  --primary-border: rgba(15, 107, 91, 0.28);
+
+  /* Semantic Status & Diff Tokens (Reserved strictly for state & diffs) */
+  --danger: #b91c1c;
+  --danger-soft: rgba(185, 28, 28, 0.075);
+  --danger-border: rgba(185, 28, 28, 0.24);
+  --amber-bg: rgba(180, 83, 9, 0.08);
+  --amber-ink: #9a4708;
+  --amber-border: rgba(180, 83, 9, 0.26);
+  --violet-bg: rgba(15, 107, 91, 0.08);
+  --violet-ink: #0f6b5b;
+  --violet-border: rgba(15, 107, 91, 0.24);
+  --cyan-bg: rgba(14, 116, 144, 0.08);
+  --cyan-ink: #0e6b83;
+  --cyan-border: rgba(14, 116, 144, 0.24);
+  --emerald-bg: rgba(21, 128, 61, 0.085);
+  --emerald-ink: #166534;
+  --emerald-border: rgba(21, 128, 61, 0.24);
+  --diff-add-bg: rgba(21, 128, 61, 0.08);
+  --diff-add-ink: #14532d;
+  --diff-add-border: rgba(21, 128, 61, 0.42);
+  --diff-del-bg: rgba(185, 28, 28, 0.075);
+  --diff-del-ink: #7f1d1d;
+  --diff-del-border: rgba(185, 28, 28, 0.38);
+
+  --backdrop-bg: rgba(14, 18, 17, 0.34);
+  --shadow-sm: 0 1px 2px rgba(18, 23, 22, 0.04);
+  --shadow: 0 1px 2px rgba(18, 23, 22, 0.04), 0 6px 20px rgba(18, 23, 22, 0.03);
+
+  /* Typography — 2 Families, 4 Disciplined Console Steps */
+  --sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Inter", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  --mono: "SF Mono", "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --text-page: 18px;
+  --text-heading: 14.5px;
+  --text-body: 13.5px;
+  --text-sm: 12px;
+
+  /* Calibrated Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --dur-fast: 150ms;
+  --dur-med: 210ms;
+
+  font: var(--text-body)/1.55 var(--sans);
+  font-variant-numeric: tabular-nums;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0c0f0e;
+    --sidebar: #101413;
+    --panel: #151a19;
+    --panel-alt: #1a201f;
+    --panel-hover: rgba(238, 242, 241, 0.05);
+    --panel-active: rgba(238, 242, 241, 0.085);
+
+    --ink: #eef2f1;
+    --ink-secondary: #c7d0cd;
+    --muted: #8c9995;
+    --subtle: #66736f;
+
+    --line: rgba(238, 242, 241, 0.085);
+    --line-strong: rgba(238, 242, 241, 0.16);
+    --tree-rail: rgba(238, 242, 241, 0.13);
+
+    --primary: #eef2f1;
+    --primary-hover: #ffffff;
+    --primary-fg: #0c0f0e;
+    --accent: #38b29a;
+    --accent-soft: rgba(56, 178, 154, 0.13);
+    --accent-border: rgba(56, 178, 154, 0.36);
+    --primary-soft: rgba(56, 178, 154, 0.12);
+    --primary-border: rgba(56, 178, 154, 0.34);
+
+    --danger: #f87171;
+    --danger-soft: rgba(248, 113, 113, 0.12);
+    --danger-border: rgba(248, 113, 113, 0.3);
+    --amber-bg: rgba(245, 158, 11, 0.13);
+    --amber-ink: #fbbf24;
+    --amber-border: rgba(245, 158, 11, 0.3);
+    --violet-bg: rgba(56, 178, 154, 0.12);
+    --violet-ink: #5eead4;
+    --violet-border: rgba(56, 178, 154, 0.3);
+    --cyan-bg: rgba(56, 189, 248, 0.12);
+    --cyan-ink: #7dd3fc;
+    --cyan-border: rgba(56, 189, 248, 0.28);
+    --emerald-bg: rgba(52, 211, 153, 0.12);
+    --emerald-ink: #6ee7b7;
+    --emerald-border: rgba(52, 211, 153, 0.28);
+    --diff-add-bg: rgba(16, 185, 129, 0.14);
+    --diff-add-ink: #a7f3d0;
+    --diff-add-border: rgba(52, 211, 153, 0.45);
+    --diff-del-bg: rgba(248, 113, 113, 0.14);
+    --diff-del-ink: #fecaca;
+    --diff-del-border: rgba(248, 113, 113, 0.45);
+
+    --backdrop-bg: rgba(0, 0, 0, 0.62);
+    --shadow-sm: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+    --shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04), 0 10px 28px rgba(0, 0, 0, 0.36);
+  }
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+button, input, select, textarea { font: inherit; color: inherit; }
+
+button {
+  cursor: pointer;
+  user-select: none;
+  transition:
+    background-color var(--dur-fast) var(--ease-out),
+    border-color var(--dur-fast) var(--ease-out),
+    color var(--dur-fast) var(--ease-out),
+    opacity var(--dur-fast) var(--ease-out);
+}
+button:disabled,input:disabled,select:disabled,textarea:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+input, select, textarea {
+  width: 100%;
+  padding: 7px 11px;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: var(--text-body);
+  outline: none;
+  transition:
+    border-color var(--dur-fast) var(--ease-out),
+    box-shadow var(--dur-fast) var(--ease-out);
+}
+
+select {
+  appearance: none;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  padding-right: 30px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%235a6663' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 12px 12px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+  cursor: pointer;
+}
+select::picker-icon { display: none; }
+
+input::placeholder, textarea::placeholder { color: var(--subtle); }
+input:focus, select:focus, textarea:focus {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft);
+}
+textarea { resize: vertical; line-height: 1.65; }
+code { font-family: var(--mono); font-size: var(--text-sm); }
+
+.ico {
+  width: 15px;
+  height: 15px;
+  stroke: currentColor;
+  stroke-width: 1.75;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex-shrink: 0;
+}
+.ico-sm { width: 13px; height: 13px; }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 31px;
+  padding: 0 12px;
+  border-radius: 6px;
+  border: 1px solid var(--line-strong);
+  background: var(--panel);
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  font-weight: 550;
+  white-space: nowrap;
+  box-shadow: var(--shadow-sm);
+}
+.btn:hover:not(:disabled) {
+  border-color: var(--muted);
+  background: var(--panel-alt);
+  color: var(--ink);
+}
+.btn.primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-fg);
+  font-weight: 600;
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
+  color: var(--primary-fg);
+}
+.btn.danger {
+  color: var(--danger);
+  border-color: var(--danger-border);
+  background: transparent;
+  box-shadow: none;
+}
+.btn.danger:hover:not(:disabled) {
+  background: var(--danger-soft);
+  border-color: var(--danger);
+}
+.btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--muted);
+  padding: 0 8px;
+  box-shadow: none;
+}
+.btn.ghost:hover:not(:disabled) {
+  background: var(--panel-hover);
+  color: var(--ink);
+}
+.btn.sm {
+  height: 26px;
+  padding: 0 9px;
+  font-size: var(--text-sm);
+  border-radius: 5px;
+}
+
+.kbd {
+  font-family: var(--sans);
+  font-variant-numeric: tabular-nums;
+  font-size: 11px;
+  line-height: 1;
+  padding: 2px 5px;
+  border-radius: 4px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: var(--subtle);
+}

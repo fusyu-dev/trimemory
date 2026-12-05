@@ -742,17 +742,27 @@ class SandboxTest(IsolatedMemoryTestCase):
             with urllib.request.urlopen(urllib.request.Request(base + path, data=payload, method=method, headers=headers), timeout=5) as response:
                 content = response.read().decode("utf-8")
                 return content if (path == "/" or path.startswith("/static/")) else json.loads(content)
+        from trimemory.ui.server import STATIC_CSS_FILES, STATIC_JS_FILES, STATIC_ROUTES
         html = request("/")
         self.assertIn("TriMemory", html)
-        self.assertIn('<link rel="stylesheet" href="/static/styles.css">', html)
-        self.assertIn('<script src="/static/i18n.js"></script>', html)
-        self.assertIn('<script src="/static/app.js"></script>', html)
+        css_positions = []
+        for rel in STATIC_CSS_FILES:
+            tag = f'<link rel="stylesheet" href="/static/{rel}">'
+            self.assertIn(tag, html)
+            css_positions.append(html.index(tag))
+        self.assertEqual(css_positions, sorted(css_positions))
+        js_positions = []
+        for rel in STATIC_JS_FILES:
+            tag = f'<script src="/static/{rel}"></script>'
+            self.assertIn(tag, html)
+            js_positions.append(html.index(tag))
+        self.assertEqual(js_positions, sorted(js_positions))
         self.assertIn('<select id="edit-category">', html)
-        css = request("/static/styles.css")
+        css = "\n".join(request(f"/static/{rel}") for rel in STATIC_CSS_FILES)
         self.assertIn("button:disabled,input:disabled,select:disabled,textarea:disabled", css)
         i18n_js = request("/static/i18n.js")
         self.assertIn("__TRIMEMORY_I18N__", i18n_js)
-        js = request("/static/app.js")
+        js = "\n".join(request(f"/static/{rel}") for rel in STATIC_JS_FILES if rel != "i18n.js")
         self.assertIn("主题组（由 Stage-2 维护，正文只读，可归档/恢复）", js)
         self.assertIn("function startNewMemory(", js)
         self.assertIn("skipAutoSelect: true", js)
@@ -762,21 +772,22 @@ class SandboxTest(IsolatedMemoryTestCase):
             self.assertIn("script-src 'self'", csp)
             self.assertIn("style-src 'self' 'unsafe-inline'", csp)
             self.assertEqual(root_resp.headers.get("Content-Type"), "text/html; charset=utf-8")
-        with urllib.request.urlopen(base + "/static/styles.css", timeout=5) as css_resp:
-            self.assertEqual(css_resp.headers.get("Content-Type"), "text/css; charset=utf-8")
-            self.assertEqual(css_resp.headers.get("X-Content-Type-Options"), "nosniff")
-        with urllib.request.urlopen(base + "/static/app.js", timeout=5) as js_resp:
-            self.assertEqual(js_resp.headers.get("Content-Type"), "application/javascript; charset=utf-8")
-            self.assertEqual(js_resp.headers.get("X-Content-Type-Options"), "nosniff")
+        for route, (_filename, expected_mime) in STATIC_ROUTES.items():
+            with urllib.request.urlopen(base + route, timeout=5) as static_resp:
+                self.assertEqual(static_resp.status, 200, route)
+                self.assertEqual(static_resp.headers.get("Content-Type"), expected_mime, route)
+                self.assertEqual(static_resp.headers.get("X-Content-Type-Options"), "nosniff", route)
+                self.assertGreater(len(static_resp.read()), 0, route)
+            if route.startswith("/static/"):
+                with self.assertRaises(urllib.error.HTTPError) as static_403:
+                    request(route, headers={"Origin": "https://evil.example"})
+                self.assertEqual(static_403.exception.code, 403, route)
+                static_403.exception.close()
         for bad_static in ("/static/unknown.js", "/static/../server.py", "/static/%2e%2e/server.py"):
             with self.assertRaises(urllib.error.HTTPError) as static_404:
                 request(bad_static)
             self.assertEqual(static_404.exception.code, 404)
             static_404.exception.close()
-        with self.assertRaises(urllib.error.HTTPError) as static_403:
-            request("/static/app.js", headers={"Origin": "https://evil.example"})
-        self.assertEqual(static_403.exception.code, 403)
-        static_403.exception.close()
         with urllib.request.urlopen(base + "/favicon.ico", timeout=5) as icon:
             self.assertEqual(icon.status, 204)
             self.assertEqual(icon.read(), b"")
@@ -966,8 +977,9 @@ class SandboxTest(IsolatedMemoryTestCase):
         config = special_home / "config.json"
         self.assertEqual(config.stat().st_mode & 0o777, 0o600)
         self.assertTrue((self.root / ".local/bin/trimemory").is_symlink())
+        from trimemory.ui.server import STATIC_CSS_FILES, STATIC_JS_FILES
         installed_static = self.root / ".local/opt/trimemory/src/trimemory/ui/static"
-        for asset in ("index.html", "styles.css", "i18n.js", "app.js"):
+        for asset in ("index.html",) + STATIC_CSS_FILES + STATIC_JS_FILES:
             self.assertEqual((installed_static / asset).read_bytes(), (ROOT / "src/trimemory/ui/static" / asset).read_bytes())
         for name in ("local.trimemory.scan", "local.trimemory.consolidate"):
             with (self.root / "Library/LaunchAgents" / (name + ".plist")).open("rb") as handle:
@@ -1162,29 +1174,31 @@ class SandboxTest(IsolatedMemoryTestCase):
 
     @unittest.skipUnless(shutil.which("node"), "Node.js required for browser-free UI logic verification")
     def test_ui_app_js_codex_copy_and_sequence_guards(self):
-        from trimemory.ui.server import STATIC_DIR
+        from trimemory.ui.server import STATIC_DIR, STATIC_JS_FILES
 
-        app_js_path = STATIC_DIR / "app.js"
-        app_js = app_js_path.read_text(encoding="utf-8")
+        js_paths = [STATIC_DIR / rel for rel in STATIC_JS_FILES]
+        app_js = "\n".join(
+            (STATIC_DIR / rel).read_text(encoding="utf-8")
+            for rel in STATIC_JS_FILES
+            if rel != "i18n.js"
+        )
         self.assertNotIn("Codex 预备视图", app_js)
         self.assertNotIn("绝不写入 <code>~/.codex/</code>", app_js)
         self.assertNotIn("本地预备专属规则源", app_js)
         self.assertIn("Codex 视图", app_js)
         self.assertIn("~/.codex/AGENTS.md", app_js)
 
-        i18n_js_path = app_js_path.parent / "i18n.js"
-        check_i18n = subprocess.run([shutil.which("node"), "--check", str(i18n_js_path)], capture_output=True, text=True)
-        self.assertEqual(check_i18n.returncode, 0, msg=check_i18n.stderr or check_i18n.stdout)
-        check = subprocess.run([shutil.which("node"), "--check", str(app_js_path)], capture_output=True, text=True)
-        self.assertEqual(check.returncode, 0, msg=check.stderr or check.stdout)
+        for js_path in js_paths:
+            check = subprocess.run([shutil.which("node"), "--check", str(js_path)], capture_output=True, text=True)
+            self.assertEqual(check.returncode, 0, msg=f"{js_path}: {check.stderr or check.stdout}")
 
         harness = r"""
 const assert = require('node:assert/strict');
 const fs = require('node:fs');
+const path = require('node:path');
 const vm = require('node:vm');
 
-const i18nJsCode = fs.readFileSync(process.argv[1], 'utf8');
-const appJsCode = fs.readFileSync(process.argv[2], 'utf8');
+const jsFiles = process.argv.slice(1).map(p => [path.basename(p), fs.readFileSync(p, 'utf8')]);
 const elements = new Map();
 function makeEl(id) {
   return {
@@ -1247,8 +1261,10 @@ const context = {
 };
 context.globalThis = context;
 vm.createContext(context);
-vm.runInContext(i18nJsCode, context, { filename: 'i18n.js' });
-vm.runInContext(appJsCode + String.raw`
+for (const [filename, code] of jsFiles) {
+  vm.runInContext(code, context, { filename });
+}
+vm.runInContext(String.raw`
 ;globalThis.__runAssertions = async () => {
   assert.equal(l0ViewMeta('codex').label, 'Codex View');
   assert.match(l0ViewMeta('codex_only').ruleDesc, /~\/\.codex\/AGENTS\.md/);
@@ -1317,11 +1333,11 @@ vm.runInContext(appJsCode + String.raw`
   await p1;
   assert.equal(allSessions.length, 1);
   assert.equal(allSessions[0].session_key, 'codex:new');
-};`, context, { filename: 'app.js' });
+};`, context, { filename: 'test-assertions.js' });
 
 context.__runAssertions().catch(err => { console.error(err); process.exit(1); });
 """
-        proc = subprocess.run([shutil.which("node"), "-e", harness, str(i18n_js_path), str(app_js_path)], capture_output=True, text=True)
+        proc = subprocess.run([shutil.which("node"), "-e", harness, *[str(p) for p in js_paths]], capture_output=True, text=True)
         self.assertEqual(proc.returncode, 0, msg=proc.stderr or proc.stdout)
 
     def test_installer_restarts_running_detached_ui_and_ignores_stale_pid(self):

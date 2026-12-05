@@ -20,8 +20,9 @@ PYTHONPATH=src /usr/bin/python3 -W default -m unittest discover -s tests
 PYTHONPATH=src python3 -W default -m unittest discover -s tests
 
 # Web UI JS syntax check
-node --check src/trimemory/ui/static/i18n.js
-node --check src/trimemory/ui/static/app.js
+for f in src/trimemory/ui/static/i18n.js src/trimemory/ui/static/js/*.js src/trimemory/ui/static/app.js; do
+  node --check "$f"
+done
 ```
 
 ## Architecture Overview
