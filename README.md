@@ -54,8 +54,11 @@ flowchart LR
 - **Deterministic Offline Governance**:
   - `trimemory audit [--fix]` checks and repairs dangling L0→L1→L2 links, attaches corroborated orphans, flags near-duplicate L0 rules, bloated L1 sections (`> 4,000` chars), stale host paths, and 30-day cold records—with zero LLM calls.
   - `trimemory eval --mode search` benchmarks local FTS5 Recall@K / MRR; `trimemory eval` runs offline consolidation replay in an isolated sandbox.
+- **Multi-Agent Memory Importer (CLI + Visual Web UI)**:
+  - Auto-detects and parses existing local memory/rule documents from **Claude Code** (`~/.claude/projects/*/memory/*.md`, `CLAUDE.md`, `.claude/rules/`), **Codex**, **Windsurf**, **Cursor** (`.cursor/rules/*.mdc`, `.cursorrules`), **Cline / Roo Code** (`Rules`, `memory-bank/`), **OpenCode / Gemini CLI / Copilot**, and generic Markdown/project folders.
+  - Supports pasting exported memories/JSON or dragging and dropping `.md` / `.mdc` / `.txt` / `.json` files from **ChatGPT**, **Claude Web**, **Gemini App**, or any other agent—with automatic secret redaction, idempotent deduplication, dry-run preview, per-item metadata editing, and automatic pre-import backups.
 - **Local Web UI & Stdio MCP Server**:
-  - `trimemory ui --detach` serves a loopback-only (`127.0.0.1:18930`) workbench with L0/L1/L2 tree inspector, multi-view rule editor, 23 KB capacity meters, snapshot diff drawer, dry-run previews, audit workbench, and macOS `launchd` schedule editor.
+  - `trimemory ui --detach` serves a loopback-only (`127.0.0.1:18930`) workbench with L0/L1/L2 tree inspector, multi-view rule editor, 23 KB capacity meters, snapshot diff drawer, dry-run previews, audit workbench, visual multi-agent **Import Memories** panel, and macOS `launchd` schedule editor.
   - `trimemory mcp [--read-only]` exposes 5 standard MCP tools (`memory_get_context`, `memory_read_group`, `memory_search`, `memory_show`, `memory_save_note`).
 
 ---
@@ -117,6 +120,12 @@ trimemory remember --instruction "Always run tests in an isolated temp directory
 
 # Search across Markdown files and SQLite-only records
 trimemory search "SQLite backup" --limit 8
+
+# Detect and import memories from other local agents or pasted exports
+trimemory import --detect
+trimemory import --from claude_code --dry-run
+trimemory import --from auto --consolidate
+pbpaste | trimemory import --from chatgpt --stdin --dry-run
 
 # Inspect a record with progressive slicing
 trimemory show "<id-or-slug>" --outline

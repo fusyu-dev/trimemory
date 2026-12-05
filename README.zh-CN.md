@@ -54,8 +54,11 @@ flowchart LR
 - **零模型离线治理与评测**：
   - `trimemory audit [--fix]` 零模型开销巡检并修复 L0→L1→L2 断链、补挂互证孤岛、检测 L0 近重复规则、超长章节（`> 4,000` 字）、宿主机失效路径与 30 天冷档案。
   - `trimemory eval --mode search` 自测本地检索 Recall@K / MRR；`trimemory eval` 在临时沙盒内离线回放评测归并质量。
+- **多 Agent 记忆导入器（CLI + 可视化导入面板）**：
+  - 自动探测并解析本机既有记忆/规则文档：**Claude Code**（`~/.claude/projects/*/memory/*.md`、`CLAUDE.md`、`.claude/rules/`）、**Codex**、**Windsurf**、**Cursor**（`.cursor/rules/*.mdc`、`.cursorrules`）、**Cline / Roo Code**（`Rules`、`memory-bank/`）、**OpenCode / Gemini CLI / Copilot** 以及任意 Markdown/项目目录。
+  - 针对无本地明文库的云端 Agent（**ChatGPT**、**Claude 网页版**、**Gemini 桌面端/网页版** 等），支持直接粘贴导出文本/JSON 或拖拽多个 `.md` / `.mdc` / `.txt` / `.json` 文件，内置自动密钥脱敏、幂等去重、预览与元数据编辑及导入前自动备份。
 - **本地 Web 工作台与 stdio MCP 服务**：
-  - `trimemory ui --detach` 启动仅监听回环（`127.0.0.1:18930`）的可视化管理面板，支持 L0/L1/L2 分层树、多视图规则编辑、23 KB 容量水位条、归并快照红绿 Diff 抽屉、无写盘预览、巡检治理工作台与 macOS `launchd` 调度热更新。
+  - `trimemory ui --detach` 启动仅监听回环（`127.0.0.1:18930`）的可视化管理面板，支持 L0/L1/L2 分层树、多视图规则编辑、23 KB 容量水位条、归并快照红绿 Diff 抽屉、无写盘预览、巡检治理、可视化**外部记忆导入**面板与 macOS `launchd` 调度热更新。
   - `trimemory mcp [--read-only]` 提供 5 个标准 MCP 工具（`memory_get_context`、`memory_read_group`、`memory_search`、`memory_show`、`memory_save_note`）。
 
 ---
@@ -117,6 +120,12 @@ trimemory remember --instruction "自动化测试必须运行在隔离的临时�
 
 # 跨磁盘 Markdown 与 SQLite 检索
 trimemory search "SQLite 备份" --limit 8
+
+# 探测并从其他 Agent 本地记忆文档或导出文本导入记忆
+trimemory import --detect
+trimemory import --from claude_code --dry-run
+trimemory import --from auto --consolidate
+pbpaste | trimemory import --from chatgpt --stdin --dry-run
 
 # 渐进切片深读详情
 trimemory show "<id-or-slug>" --outline

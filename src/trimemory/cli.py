@@ -713,6 +713,22 @@ def _parser() -> argparse.ArgumentParser:
     p.add_argument("--legacy-state-path")
     p.add_argument("--force-rebuild", action="store_true")
 
+    p = command("import", "从其他 Agent（Claude Code / Cursor / Windsurf / Cline / Codex / 导出文本 / Markdown）导入记忆")
+    p.add_argument("--detect", action="store_true", help="探测本机已存在的受支持 Agent 记忆源（只读）")
+    p.add_argument("--from", dest="import_source", default="auto", help="导入来源：auto / claude_code / codex / windsurf / cursor / cline / opencode / markdown / chatgpt / claude_web / gemini_app / generic_text")
+    p.add_argument("--path", dest="import_path", default="", help="本地文件或项目/记忆目录路径（可选）")
+    p.add_argument("--text", dest="import_text", default="", help="直接传入的导出文本/Markdown/JSON 内容")
+    p.add_argument("--stdin", dest="import_stdin", action="store_true", help="从标准输入读取导出文本或 JSON（如 pbpaste | trimemory import --from chatgpt --stdin）")
+    p.add_argument("--split", dest="split_mode", choices=["auto", "single", "headings", "bullets"], default="auto", help="文本拆分模式")
+    p.add_argument("--category", choices=[c for c in VALID_CATEGORIES if c != "task_group"], default="", help="覆盖默认分类")
+    p.add_argument("--workspace", default="", help="覆盖关联工作区路径")
+    p.add_argument("--applicability", choices=["universal", "agy_only", "codex_only", "unknown"], default="universal", help="适用范围")
+    p.add_argument("--tags", default="", help="附加标签（逗号分隔）")
+    p.add_argument("--dry-run", action="store_true", help="仅预览可导入条目与去重状态，不写盘")
+    p.add_argument("--no-backup", action="store_true", help="跳过导入前自动备份")
+    p.add_argument("--force", action="store_true", help="即使内容未变化也强制覆盖更新")
+    p.add_argument("--consolidate", action="store_true", help="导入完成后立即触发 Stage-2 归并")
+
     p = command("note", "创建待归并笔记")
     p.add_argument("--title", required=True)
     p.add_argument("--body", required=True)
@@ -979,6 +995,42 @@ def _execute(args: argparse.Namespace) -> Any:
         from .migration import migrate_from_codex
         return migrate_from_codex(source_home=args.source_home, target_home=home,
                                   legacy_state_path=args.legacy_state_path, force_rebuild=args.force_rebuild)
+    if args.command == "import":
+        from .importers import detect_sources, execute_import, preview_import
+
+        if args.detect:
+            return detect_sources(memory_home=home, project_path=args.import_path or None)
+        raw_text = args.import_text or ""
+        if args.import_stdin:
+            raw_text = sys.stdin.read()
+        extra_tags = [x.strip() for x in (args.tags or "").split(",") if x.strip()]
+        preview = preview_import(
+            source=args.import_source,
+            path=args.import_path or None,
+            text=raw_text,
+            split_mode=args.split_mode,
+            default_category=args.category,
+            default_workspace=args.workspace,
+            default_applicability=args.applicability,
+            extra_tags=extra_tags,
+            memory_home=home,
+        )
+        if args.dry_run:
+            return {"status": "dry_run", **preview}
+        items = preview["items"]
+        if args.force:
+            for it in items:
+                it["selected"] = True
+        result = execute_import(
+            items,
+            memory_home=home,
+            create_backup=not args.no_backup,
+            force_unchanged=args.force,
+            run_consolidate=args.consolidate,
+        )
+        result["preview_counts"] = preview["counts"]
+        result["warnings"] = preview["warnings"]
+        return result
 
     from .storage import StateManager
 

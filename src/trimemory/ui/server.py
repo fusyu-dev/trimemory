@@ -930,9 +930,9 @@ def create_ui_server(*, memory_home: str | Path | None = None, port: int = 0,
             origin = self.headers.get("Origin")
             return host in hosts and (not origin or origin in {f"http://{host}"})
 
-        def _body(self) -> dict[str, Any]:
+        def _body(self, max_bytes: int = 1_000_000) -> dict[str, Any]:
             size = int(self.headers.get("Content-Length", "0"))
-            if size < 0 or size > 1_000_000:
+            if size < 0 or size > max_bytes:
                 raise ValueError("request body too large")
             if not size:
                 return {}
@@ -1063,6 +1063,13 @@ def create_ui_server(*, memory_home: str | Path | None = None, port: int = 0,
             if method == "GET" and parts == ["api", "sessions"]:
                 self._reply(200, {"sessions": state.list_sessions()})
                 return
+            if method == "GET" and parts == ["api", "import", "sources"]:
+                from ..importers import detect_sources
+
+                q = parse_qs(url.query, keep_blank_values=True)
+                proj_path = (q.get("project_path", [""])[0] or "").strip() or None
+                self._reply(200, detect_sources(memory_home=home, project_path=proj_path))
+                return
             if method == "GET" and parts == ["api", "schedule"]:
                 live_cfg = load_config(home) if (home / "config.json").is_file() else cfg
                 ld = inspect_launchd_schedule(home)
@@ -1079,7 +1086,46 @@ def create_ui_server(*, memory_home: str | Path | None = None, port: int = 0,
                     "launchd": ld,
                 })
                 return
-            data = self._body() if method in ("POST", "PUT", "DELETE") else {}
+            body_limit = 5_000_000 if (len(parts) >= 2 and parts[:2] == ["api", "import"]) else 1_000_000
+            data = self._body(max_bytes=body_limit) if method in ("POST", "PUT", "DELETE") else {}
+            if method == "POST" and parts == ["api", "import", "preview"]:
+                from ..importers import preview_import
+
+                raw_tags = data.get("extra_tags") or []
+                if isinstance(raw_tags, str):
+                    raw_tags = [x.strip() for x in raw_tags.split(",") if x.strip()]
+                elif not isinstance(raw_tags, list):
+                    raise ValueError("extra_tags must be a list or comma-separated string")
+                res = preview_import(
+                    source=str(data.get("source") or "auto"),
+                    path=str(data.get("path") or "").strip() or None,
+                    text=str(data.get("text") or ""),
+                    files=data.get("files") if isinstance(data.get("files"), list) else None,
+                    split_mode=str(data.get("split_mode") or "auto"),
+                    default_category=str(data.get("default_category") or ""),
+                    default_workspace=str(data.get("default_workspace") or ""),
+                    default_applicability=str(data.get("default_applicability") or "universal"),
+                    extra_tags=[str(x) for x in raw_tags],
+                    memory_home=home,
+                )
+                self._reply(200, res)
+                return
+            if method == "POST" and parts == ["api", "import", "execute"]:
+                from ..importers import execute_import
+
+                items = data.get("items")
+                if not isinstance(items, list):
+                    raise ValueError("items must be a list")
+                res = execute_import(
+                    items,
+                    memory_home=home,
+                    create_backup=bool(data.get("create_backup", True)),
+                    force_unchanged=bool(data.get("force_unchanged", False)),
+                    run_consolidate=bool(data.get("run_consolidate", False)),
+                    config=_active_cfg(),
+                )
+                self._reply(200, res)
+                return
             if method == "PUT" and parts == ["api", "schedule"]:
                 def _req_int(key: str, lo: int, hi: int, label: str) -> int:
                     raw_val = data.get(key)

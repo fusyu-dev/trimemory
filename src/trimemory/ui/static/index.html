@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en" translate="no">
+<html lang="en" translate="no" class="notranslate">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -7,7 +7,7 @@
 <title>TriMemory · Local Three-Tier Memory Workbench</title>
 <link rel="stylesheet" href="/static/styles.css">
 </head>
-<body>
+<body class="notranslate">
 <div class="shell">
   <aside class="sidebar">
     <div class="brand-row">
@@ -59,11 +59,20 @@
         <button class="nav-btn" data-target="privacy" type="button" data-i18n-title="nav.privacy.title" title="Scan interval · Daily consolidation · Audit · Privacy (Shortcut 4)">
           <span class="nav-main">
             <span class="nav-title">
-              <svg class="ico" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
               <span data-i18n="nav.privacy">Schedule &amp; Audit</span>
             </span>
           </span>
           <span class="kbd">4</span>
+        </button>
+        <button class="nav-btn" data-target="importer" type="button" data-i18n-title="nav.importer.title" title="Import memories from other coding agents, exported text, or Markdown (Shortcut 5)">
+          <span class="nav-main">
+            <span class="nav-title">
+              <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span data-i18n="nav.importer">Import Memories</span>
+            </span>
+          </span>
+          <span class="kbd">5</span>
         </button>
       </nav>
     </div>
@@ -213,6 +222,16 @@
             <option value="" data-i18n="filter.agent.all">Source: All</option>
             <option value="agy">Antigravity</option>
             <option value="codex">Codex</option>
+            <option value="claude_code">Claude Code</option>
+            <option value="cursor">Cursor</option>
+            <option value="windsurf">Windsurf</option>
+            <option value="cline">Cline / Roo Code</option>
+            <option value="opencode">OpenCode / Gemini CLI</option>
+            <option value="chatgpt">ChatGPT</option>
+            <option value="claude_web">Claude Web</option>
+            <option value="gemini_app">Gemini App</option>
+            <option value="markdown" data-i18n="filter.agent.markdown">Markdown Import</option>
+            <option value="generic_text" data-i18n="filter.agent.genericText">Exported Text</option>
             <option value="stage2" data-i18n="filter.agent.stage2">Stage-2 Consolidation</option>
             <option value="manual" data-i18n="filter.agent.manual">Manual</option>
           </select>
@@ -625,6 +644,230 @@
         </div>
 
         <div id="sessions"></div>
+      </div>
+    </section>
+
+    <!-- ==================== 5. Import Memories ==================== -->
+    <section id="importer" class="view" hidden>
+      <div class="page-header">
+        <div class="page-header-left">
+          <h1 data-i18n="import.title">Import Memories</h1>
+          <p data-i18n="import.sub">Auto-detect local agent memory docs, or import exported text &amp; Markdown into L2</p>
+        </div>
+        <div class="header-actions">
+          <button class="btn" id="import-rescan-btn" type="button">
+            <svg class="ico ico-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+            <span data-i18n="import.rescanBtn">Rescan Local Agents</span>
+          </button>
+          <button class="btn primary" id="import-scan-all-btn" type="button" data-i18n="import.scanAllBtn">Scan All Detected</button>
+        </div>
+      </div>
+
+      <div class="workbench-bar">
+        <div class="view-seg" id="import-mode-seg" role="tablist" aria-label="Import mode">
+          <button class="view-seg-btn active" id="import-tab-local" data-import-mode="local" type="button" role="tab" aria-selected="true" aria-controls="import-panel-local">
+            <span data-i18n="import.mode.local">Local Agent Docs</span>
+            <span class="view-seg-tag" data-i18n="import.mode.localTag">Auto-Detect</span>
+          </button>
+          <button class="view-seg-btn" id="import-tab-paste" data-import-mode="paste" type="button" role="tab" aria-selected="false" aria-controls="import-panel-paste">
+            <span data-i18n="import.mode.paste">Exported Text &amp; Markdown</span>
+            <span class="view-seg-tag" data-i18n="import.mode.pasteTag">Paste / Drop</span>
+          </button>
+        </div>
+        <span id="import-detect-summary" class="subtle" role="status" aria-live="polite"></span>
+      </div>
+
+      <div id="import-result-banner" class="import-result-banner" role="status" aria-live="polite" hidden></div>
+
+      <!-- Mode A: Local Agent Auto-Detection + Custom Path Scan -->
+      <div id="import-panel-local" class="import-stage" role="tabpanel" aria-labelledby="import-tab-local">
+        <div id="import-source-grid" class="import-source-grid"></div>
+
+        <form id="import-local-form" class="card import-config-card" aria-labelledby="import-local-form-heading">
+          <div class="import-form-head">
+            <h2 id="import-local-form-heading" data-i18n="import.localFormTitle">Scan Local Memory Directory or Project Rules</h2>
+            <span id="import-active-source-pill" class="badge cat-note">Claude Code</span>
+          </div>
+          <div class="import-local-grid">
+            <div class="field import-path-field">
+              <label class="field-label" for="import-local-path" data-i18n="import.pathLabel">Local Path Override (optional for auto-detected agents; required for Generic Markdown / Project Folder)</label>
+              <input type="text" id="import-local-path" name="path" autocorrect="off" autocapitalize="none" spellcheck="false" data-i18n-placeholder="import.pathPh" placeholder="/Users/you/workspace/my-project or ~/Documents/notes">
+            </div>
+            <div class="field">
+              <label class="field-label" for="import-local-category" data-i18n="import.catLabel">Category Override</label>
+              <select id="import-local-category" name="default_category">
+                <option value="" data-i18n="import.catAuto">Auto (by source)</option>
+                <option value="note" data-i18n="editor.cat.note">Note (L2 · notes/)</option>
+                <option value="preference" data-i18n="editor.cat.preference">Preference (L2 · notes/)</option>
+                <option value="tip" data-i18n="editor.cat.tip">Engineering Tip (L2 · notes/)</option>
+                <option value="troubleshooting" data-i18n="editor.cat.troubleshooting">Troubleshooting (L2 · notes/)</option>
+                <option value="runbook" data-i18n="editor.cat.runbook">Runbook (L2 · runbooks/)</option>
+                <option value="rollout" data-i18n="editor.cat.rollout">Rollout (L2 · rollouts/)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="import-local-scope" data-i18n="import.scopeLabel">Client Scope</label>
+              <select id="import-local-scope" name="default_applicability">
+                <option value="universal" data-i18n="editor.scope.universal">Universal (default)</option>
+                <option value="agy_only" data-i18n="editor.scope.agyOnly">Antigravity Only</option>
+                <option value="codex_only" data-i18n="editor.scope.codexOnly">Codex Only</option>
+                <option value="unknown" data-i18n="editor.scope.unknown">Unreviewed (unknown)</option>
+              </select>
+            </div>
+          </div>
+          <div class="import-local-foot">
+            <div class="import-inline-fields">
+              <div class="field">
+                <label class="field-label" for="import-local-workspace" data-i18n="import.wsLabel">Workspace Override (optional)</label>
+                <input type="text" id="import-local-workspace" name="default_workspace" autocorrect="off" autocapitalize="none" spellcheck="false" data-i18n-placeholder="editor.wsPh" placeholder="/Users/you/workspace/my-project">
+              </div>
+              <div class="field">
+                <label class="field-label" for="import-local-tags" data-i18n="import.tagsLabel">Extra Tags (comma-separated)</label>
+                <input type="text" id="import-local-tags" name="extra_tags" autocorrect="off" autocapitalize="none" spellcheck="false" data-i18n-placeholder="import.tagsPh" placeholder="migration, frontend">
+              </div>
+            </div>
+            <button type="submit" class="btn primary" id="import-local-preview-btn" data-i18n="import.previewBtn">Scan &amp; Preview</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Mode B: Exported Text / Paste / Drag-and-Drop Markdown & JSON -->
+      <div id="import-panel-paste" class="import-stage" role="tabpanel" aria-labelledby="import-tab-paste" hidden>
+        <form id="import-paste-form" class="card import-config-card" aria-labelledby="import-paste-form-heading">
+          <div class="import-form-head">
+            <h2 id="import-paste-form-heading" data-i18n="import.pasteFormTitle">Import Exported Memories, Text Lists, or Markdown / JSON Files</h2>
+            <div class="pill-tabs" id="import-paste-source-pills" role="group" aria-label="Export source agent">
+              <button class="pill-tab active" data-paste-source="chatgpt" type="button">ChatGPT</button>
+              <button class="pill-tab" data-paste-source="claude_web" type="button">Claude Web</button>
+              <button class="pill-tab" data-paste-source="gemini_app" type="button">Gemini App</button>
+              <button class="pill-tab" data-paste-source="generic_text" type="button" data-i18n="import.source.generic">Generic / Markdown</button>
+            </div>
+          </div>
+
+          <div class="import-paste-split">
+            <div class="import-drop-col">
+              <label class="field-label" for="import-file-input" data-i18n="import.dropLabel">Upload or Drop Files (.md · .mdc · .txt · .json)</label>
+              <div id="import-dropzone" class="import-dropzone">
+                <input type="file" id="import-file-input" class="visually-hidden" multiple accept=".md,.markdown,.mdc,.txt,.json">
+                <label for="import-file-input" class="import-drop-trigger">
+                  <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                  <span class="import-drop-title" data-i18n="import.dropTitle">Drop Markdown, JSON, or text files here</span>
+                  <span class="subtle" data-i18n="import.dropHint">Or click to choose multiple files (read locally in browser; up to 512 KB/file)</span>
+                </label>
+              </div>
+              <div id="import-file-chips" class="import-file-chips" hidden></div>
+            </div>
+
+            <div class="import-text-col">
+              <label class="field-label" for="import-paste-text" data-i18n="import.pasteLabel">Or Paste Exported Text / Memory List / JSON</label>
+              <textarea id="import-paste-text" name="text" class="import-paste-textarea" rows="7" data-i18n-placeholder="import.pastePh" placeholder="Paste ChatGPT Saved Memories, Gemini Saved Info bullets, Claude Memory summary, JSON array, or Markdown notes…"></textarea>
+            </div>
+          </div>
+
+          <div class="import-paste-options">
+            <div class="field">
+              <label class="field-label" for="import-split-mode" data-i18n="import.splitLabel">Split Mode</label>
+              <select id="import-split-mode" name="split_mode">
+                <option value="auto" data-i18n="import.split.auto">Auto-Detect (JSON / Headings / Bullets)</option>
+                <option value="bullets" data-i18n="import.split.bullets">One Memory per Bullet / Line</option>
+                <option value="headings" data-i18n="import.split.headings">Split by Markdown Headings</option>
+                <option value="single" data-i18n="import.split.single">Keep as Single Document</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="import-paste-category" data-i18n="import.catLabel">Category Override</label>
+              <select id="import-paste-category" name="default_category">
+                <option value="" data-i18n="import.catAuto">Auto (by source)</option>
+                <option value="preference" data-i18n="editor.cat.preference">Preference (L2 · notes/)</option>
+                <option value="note" data-i18n="editor.cat.note">Note (L2 · notes/)</option>
+                <option value="tip" data-i18n="editor.cat.tip">Engineering Tip (L2 · notes/)</option>
+                <option value="troubleshooting" data-i18n="editor.cat.troubleshooting">Troubleshooting (L2 · notes/)</option>
+                <option value="runbook" data-i18n="editor.cat.runbook">Runbook (L2 · runbooks/)</option>
+                <option value="rollout" data-i18n="editor.cat.rollout">Rollout (L2 · rollouts/)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="import-paste-scope" data-i18n="import.scopeLabel">Client Scope</label>
+              <select id="import-paste-scope" name="default_applicability">
+                <option value="universal" data-i18n="editor.scope.universal">Universal (default)</option>
+                <option value="agy_only" data-i18n="editor.scope.agyOnly">Antigravity Only</option>
+                <option value="codex_only" data-i18n="editor.scope.codexOnly">Codex Only</option>
+                <option value="unknown" data-i18n="editor.scope.unknown">Unreviewed (unknown)</option>
+              </select>
+            </div>
+            <div class="field">
+              <label class="field-label" for="import-paste-workspace" data-i18n="import.wsLabel">Workspace (optional)</label>
+              <input type="text" id="import-paste-workspace" name="default_workspace" autocorrect="off" autocapitalize="none" spellcheck="false" data-i18n-placeholder="editor.wsPh" placeholder="/Users/you/workspace/my-project">
+            </div>
+          </div>
+
+          <div class="import-paste-foot">
+            <span class="subtle" data-i18n="import.privacyNote">Secrets/tokens are auto-redacted during preview; nothing is written until you confirm below.</span>
+            <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+              <button type="button" class="btn" id="import-paste-clear-btn" data-i18n="import.clearBtn">Clear</button>
+              <button type="submit" class="btn primary" id="import-paste-preview-btn" data-i18n="import.parsePreviewBtn">Parse &amp; Preview</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Preview Warnings -->
+      <div id="import-warnings-box" class="callout import-warnings-box" hidden></div>
+
+      <!-- Master-Detail Preview & Selection Workbench -->
+      <div id="import-workbench" hidden>
+        <div class="split import-split">
+          <div class="card pane-card import-pane-card">
+            <div class="pane-head">
+              <span class="pane-head-title">
+                <span data-i18n="import.queueTitle">Preview Queue</span>
+                <span class="subtle" id="import-queue-counts">0</span>
+              </span>
+              <div style="display:flex;align-items:center;gap:4px;flex-shrink:0">
+                <button class="btn ghost sm" id="import-select-actionable" type="button" data-i18n="import.selNew">New/Updated</button>
+                <button class="btn ghost sm" id="import-select-all" type="button" data-i18n="import.selAll">All</button>
+                <button class="btn ghost sm" id="import-select-none" type="button" data-i18n="import.selNone">None</button>
+              </div>
+            </div>
+            <div class="import-filter-bar" id="import-status-tabs">
+              <button class="pill-tab active" data-ifilter="all" type="button" data-i18n="import.filter.all">All</button>
+              <button class="pill-tab" data-ifilter="new" type="button" data-i18n="import.filter.new">New</button>
+              <button class="pill-tab" data-ifilter="updated" type="button" data-i18n="import.filter.updated">Updated</button>
+              <button class="pill-tab" data-ifilter="skipped" type="button" data-i18n="import.filter.skipped">Unchanged / Dup</button>
+            </div>
+            <div class="items" id="import-items-list"></div>
+          </div>
+
+          <div class="card detail-card import-detail-card">
+            <div class="pane-head">
+              <span class="pane-head-title" id="import-inspector-title" data-i18n="import.inspectorTitle">Candidate Inspector</span>
+              <div style="display:flex;align-items:center;gap:6px;flex-shrink:0">
+                <span id="import-inspector-status"></span>
+                <button class="btn ghost sm" id="import-toggle-md" type="button" data-i18n="explorer.sourceBtn">Source</button>
+              </div>
+            </div>
+            <div class="detail-scroll" id="import-inspector-body">
+              <div class="empty" data-i18n="import.inspectorEmpty">Select a candidate on the left to review and customize its metadata before importing.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="save-bar import-commit-bar">
+          <div class="import-commit-left">
+            <strong id="import-commit-summary" style="font-size:12.5px"></strong>
+            <div class="import-commit-opts">
+              <label class="checkbox-inline" for="import-create-backup">
+                <input type="checkbox" id="import-create-backup" checked>
+                <span data-i18n="import.optBackup">Auto-backup before import</span>
+              </label>
+              <label class="checkbox-inline" for="import-run-consolidate">
+                <input type="checkbox" id="import-run-consolidate">
+                <span data-i18n="import.optConsolidate">Run Stage-2 consolidation immediately (L2 → L1/L0)</span>
+              </label>
+            </div>
+          </div>
+          <button class="btn primary" id="import-execute-btn" type="button" disabled data-i18n="import.commitBtn">Import Selected</button>
+        </div>
       </div>
     </section>
   </main>
