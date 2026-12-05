@@ -88,7 +88,7 @@ To save a deferred L2 note without running Stage-2 consolidation immediately:
 ~/.local/bin/trimemory ui --stop            # Stop detached server
 ```
 
-Supports live `EN / 中文` switching, L0/L1/L2 tree browsing, multi-view rule editing, 23 KB sync budget monitoring, snapshot diff inspection, dry-run governance previews, visual multi-agent memory import (local auto-detect + exported text/Markdown dropzone), memory language selection (`auto` / `en` / `zh`), and macOS `launchd` schedule hot-reload.
+Supports live `EN / 中文` switching, L0/L1/L2 tree browsing, multi-view rule editing, 23 KB sync budget monitoring, snapshot diff inspection, dry-run governance previews, visual multi-agent memory import (local auto-detect + exported text/Markdown dropzone), Stage-1/Stage-2 model provider configuration (`agy-cli`, `codex-cli`, `claude-cli`, `openai-responses`, `openai-chat` with zero-token connectivity probes), memory language selection (`auto` / `en` / `zh`), and macOS `launchd` schedule hot-reload.
 
 ## 6. Maintenance & Governance Commands
 

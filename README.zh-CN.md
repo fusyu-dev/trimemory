@@ -58,7 +58,7 @@ flowchart LR
   - 自动探测并解析本机既有记忆/规则文档：**Claude Code**（`~/.claude/projects/*/memory/*.md`、`CLAUDE.md`、`.claude/rules/`）、**Codex**、**Windsurf**、**Cursor**（`.cursor/rules/*.mdc`、`.cursorrules`）、**Cline / Roo Code**（`Rules`、`memory-bank/`）、**OpenCode / Gemini CLI / Copilot** 以及任意 Markdown/项目目录。
   - 针对无本地明文库的云端 Agent（**ChatGPT**、**Claude 网页版**、**Gemini 桌面端/网页版** 等），支持直接粘贴导出文本/JSON 或拖拽多个 `.md` / `.mdc` / `.txt` / `.json` 文件，内置自动密钥脱敏、幂等去重、预览与元数据编辑及导入前自动备份。
 - **本地 Web 工作台与 stdio MCP 服务**：
-  - `trimemory ui --detach` 启动仅监听回环（`127.0.0.1:18930`）的可视化管理面板，支持 L0/L1/L2 分层树、多视图规则编辑、23 KB 容量水位条、归并快照红绿 Diff 抽屉、无写盘预览、巡检治理、可视化**外部记忆导入**面板与 macOS `launchd` 调度热更新。
+  - `trimemory ui --detach` 启动仅监听回环（`127.0.0.1:18930`）的可视化管理面板，支持 L0/L1/L2 分层树、多视图规则编辑、23 KB 容量水位条、归并快照红绿 Diff 抽屉、无写盘预览、巡检治理、可视化**外部记忆导入**面板、**Stage-1 / Stage-2 模型驱动配置**（支持零 Token 连通性检测与预设套用）以及 macOS `launchd` 调度热更新。
   - `trimemory mcp [--read-only]` 提供 5 个标准 MCP 工具（`memory_get_context`、`memory_read_group`、`memory_search`、`memory_show`、`memory_save_note`）。
 
 ---
@@ -97,7 +97,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 ### 2. 配置模型驱动
 
-`install.sh` 会在 `~/.trimemory/config.json`（权限 `0600`）不存在时自动生成默认配置。完整 5 驱动示例见 [`config.example.json`](./config.example.json)：
+`install.sh` 会在 `~/.trimemory/config.json`（权限 `0600`）不存在时自动生成默认配置。支持在 Web UI（**调度与隐私 → Stage-1 / Stage-2 模型驱动配置**，含预设套用与零 Token 连通性检测）中可视化修改并即时生效，也可直接编辑 `config.json`（完整 5 驱动示例见 [`config.example.json`](./config.example.json)）：
 
 | 驱动 `type` | 传输方式 | 示例 `model` | 鉴权方式 |
 | :--- | :--- | :--- | :--- |

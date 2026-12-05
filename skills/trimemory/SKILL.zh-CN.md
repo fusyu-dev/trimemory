@@ -81,7 +81,7 @@ grep -rn -i "<关键词>" ~/.trimemory/MEMORY.md ~/.trimemory/rollouts ~/.trimem
 ~/.local/bin/trimemory ui --stop            # 停止后台面板
 ```
 
-支持中英双语实时切换、L0/L1/L2 分层浏览、多视图规则编辑、23 KB 展开容量监控、快照 Diff 抽屉、治理预演、可视化多 Agent 记忆导入（本机自动探测 + 导出文本/Markdown 拖拽）、记忆输出语言配置（`auto` / `en` / `zh`）以及 `launchd` 调度热重载。
+支持中英双语实时切换、L0/L1/L2 分层浏览、多视图规则编辑、23 KB 展开容量监控、快照 Diff 抽屉、治理预演、可视化多 Agent 记忆导入（本机自动探测 + 导出文本/Markdown 拖拽）、Stage-1 / Stage-2 模型驱动可视化配置（`agy-cli` / `codex-cli` / `claude-cli` / `openai-responses` / `openai-chat` 及零 Token 连通性检测）、记忆输出语言配置（`auto` / `en` / `zh`）以及 `launchd` 调度热重载。
 
 ## 6. 常用运维与治理命令
 

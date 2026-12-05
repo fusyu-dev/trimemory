@@ -58,7 +58,7 @@ flowchart LR
   - Auto-detects and parses existing local memory/rule documents from **Claude Code** (`~/.claude/projects/*/memory/*.md`, `CLAUDE.md`, `.claude/rules/`), **Codex**, **Windsurf**, **Cursor** (`.cursor/rules/*.mdc`, `.cursorrules`), **Cline / Roo Code** (`Rules`, `memory-bank/`), **OpenCode / Gemini CLI / Copilot**, and generic Markdown/project folders.
   - Supports pasting exported memories/JSON or dragging and dropping `.md` / `.mdc` / `.txt` / `.json` files from **ChatGPT**, **Claude Web**, **Gemini App**, or any other agent—with automatic secret redaction, idempotent deduplication, dry-run preview, per-item metadata editing, and automatic pre-import backups.
 - **Local Web UI & Stdio MCP Server**:
-  - `trimemory ui --detach` serves a loopback-only (`127.0.0.1:18930`) workbench with L0/L1/L2 tree inspector, multi-view rule editor, 23 KB capacity meters, snapshot diff drawer, dry-run previews, audit workbench, visual multi-agent **Import Memories** panel, and macOS `launchd` schedule editor.
+  - `trimemory ui --detach` serves a loopback-only (`127.0.0.1:18930`) workbench with L0/L1/L2 tree inspector, multi-view rule editor, 23 KB capacity meters, snapshot diff drawer, dry-run previews, audit workbench, visual multi-agent **Import Memories** panel, visual **Stage-1/Stage-2 Model Providers** panel (with zero-token CLI/HTTP connectivity tests), and macOS `launchd` schedule editor.
   - `trimemory mcp [--read-only]` exposes 5 standard MCP tools (`memory_get_context`, `memory_read_group`, `memory_search`, `memory_show`, `memory_save_note`).
 
 ---
@@ -97,7 +97,7 @@ export PATH="$HOME/.local/bin:$PATH"
 
 ### 2. Configure Your LLM Provider
 
-`install.sh` creates `~/.trimemory/config.json` (permissions `0600`) if it does not already exist. See [`config.example.json`](./config.example.json) for all 5 provider templates:
+`install.sh` creates `~/.trimemory/config.json` (permissions `0600`) if it does not already exist. You can edit providers either visually in the Web UI (**Schedule & Privacy → Model Providers**, with presets and zero-token CLI/HTTP connectivity probes) or directly in `config.json`. See [`config.example.json`](./config.example.json) for all 5 provider templates:
 
 | Provider `type` | Transport | Example `model` | Auth |
 | :--- | :--- | :--- | :--- |

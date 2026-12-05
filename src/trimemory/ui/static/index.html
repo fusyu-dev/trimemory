@@ -607,6 +607,213 @@
         </div>
       </div>
 
+      <form class="card schedule-card" id="providers-card" aria-labelledby="providers-card-title">
+        <div class="schedule-head">
+          <div>
+            <h2 id="providers-card-title" data-i18n="prov.title">Model Providers (Stage-1 / Stage-2)</h2>
+            <p data-i18n-html="prov.subHtml">Configure decoupled CLI or HTTP API protocols for extraction and consolidation (saved to <code>0600 config.json</code>)</p>
+          </div>
+          <div class="provider-cli-badges" id="prov-cli-badges" aria-label="Detected local CLIs"></div>
+        </div>
+
+        <div class="provider-grid">
+          <!-- Stage-1 Provider -->
+          <div class="provider-box" id="prov-box-s1">
+            <div class="provider-box-head">
+              <div class="provider-box-title">
+                <span data-i18n="prov.s1Title">Stage-1 · Extraction (→ L2)</span>
+              </div>
+              <div class="provider-box-tools">
+                <select id="prov-s1-preset" class="provider-preset-select" aria-label="Apply Stage-1 preset"></select>
+              </div>
+            </div>
+
+            <div class="provider-row-2">
+              <div class="field">
+                <label class="field-label" for="prov-s1-type" data-i18n="prov.typeLabel">Driver / Protocol</label>
+                <select id="prov-s1-type" name="s1_type">
+                  <option value="agy-cli">Antigravity CLI (agy-cli)</option>
+                  <option value="codex-cli">Codex CLI (codex-cli)</option>
+                  <option value="claude-cli">Claude Code CLI (claude-cli)</option>
+                  <option value="openai-responses">OpenAI Responses API (/responses)</option>
+                  <option value="openai-chat">OpenAI Chat API (/chat/completions)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="prov-s1-model" data-i18n="prov.modelLabel">Model ID</label>
+                <input type="text" id="prov-s1-model" name="s1_model" required autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="gpt-4.1-mini">
+              </div>
+            </div>
+
+            <div id="prov-s1-cli-group" class="provider-sub-group">
+              <div class="field">
+                <label class="field-label" for="prov-s1-clibin" data-i18n="prov.cliBinLabel">CLI Binary Path (optional)</label>
+                <input type="text" id="prov-s1-clibin" name="s1_cli_bin" autocorrect="off" autocapitalize="none" spellcheck="false" data-i18n-placeholder="prov.cliBinPh" placeholder="Leave empty to auto-resolve from PATH">
+                <div class="field-hint" id="prov-s1-clibin-hint"></div>
+              </div>
+            </div>
+
+            <div id="prov-s1-http-group" class="provider-sub-group" hidden>
+              <div class="field">
+                <label class="field-label" for="prov-s1-baseurl" data-i18n="prov.baseUrlLabel">API Base URL</label>
+                <input type="url" id="prov-s1-baseurl" name="s1_base_url" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="https://api.openai.com/v1">
+              </div>
+              <div class="provider-row-2">
+                <div class="field">
+                  <label class="field-label" for="prov-s1-keyenv" data-i18n="prov.keyEnvLabel">API Key Env Var</label>
+                  <input type="text" id="prov-s1-keyenv" name="s1_api_key_env" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="OPENAI_API_KEY">
+                  <div class="field-hint" id="prov-s1-keyenv-hint"></div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="prov-s1-apikey" data-i18n="prov.apiKeyLabel">Inline API Key (optional)</label>
+                  <div class="secret-input-row">
+                    <input type="password" id="prov-s1-apikey" name="s1_api_key" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-i18n-placeholder="prov.apiKeyPh" placeholder="Leave blank to keep saved / use env">
+                    <button type="button" class="btn ghost sm" id="prov-s1-togglekey" aria-pressed="false" data-i18n="prov.showKey">Show</button>
+                  </div>
+                  <div class="field-hint provider-key-hint-row">
+                    <span id="prov-s1-apikey-hint"></span>
+                    <button type="button" class="btn ghost sm" id="prov-s1-clearkey" hidden data-i18n="prov.clearKey">Clear</button>
+                  </div>
+                </div>
+              </div>
+              <label class="checkbox-inline" for="prov-s1-strict">
+                <input type="checkbox" id="prov-s1-strict" checked>
+                <span data-i18n="prov.strictSchema">Enforce Strict JSON Schema (recommended)</span>
+              </label>
+              <details class="provider-headers-details">
+                <summary data-i18n="prov.headersSummary">Custom HTTP Headers (JSON, optional)</summary>
+                <textarea id="prov-s1-headers" rows="3" class="provider-headers-input" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder='{"X-Custom-Header": "value"}'></textarea>
+              </details>
+            </div>
+
+            <div class="provider-row-2">
+              <div class="field" id="prov-s1-effort-wrap">
+                <label class="field-label" for="prov-s1-effort" data-i18n="prov.effortLabel">Reasoning Effort</label>
+                <select id="prov-s1-effort" name="s1_effort">
+                  <option value="" data-i18n="prov.effortDefault">Default (omit)</option>
+                  <option value="minimal">minimal</option>
+                  <option value="low">low</option>
+                  <option value="medium">medium</option>
+                  <option value="high">high</option>
+                  <option value="xhigh">xhigh</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="prov-s1-timeout" data-i18n="prov.timeoutLabel">Timeout (sec)</label>
+                <input type="number" id="prov-s1-timeout" name="s1_timeout" min="10" max="7200" step="10" value="300">
+              </div>
+            </div>
+
+            <div class="provider-test-row">
+              <button type="button" class="btn sm" id="prov-s1-test" data-i18n="prov.testBtn">Test Connection</button>
+              <span class="provider-test-res" id="prov-s1-test-res" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+
+          <!-- Stage-2 Provider -->
+          <div class="provider-box" id="prov-box-s2">
+            <div class="provider-box-head">
+              <div class="provider-box-title">
+                <span data-i18n="prov.s2Title">Stage-2 · Consolidation (L2 → L1/L0)</span>
+              </div>
+              <div class="provider-box-tools">
+                <button type="button" class="btn ghost sm" id="prov-copy-s1-to-s2" data-i18n="prov.copyS1">Copy Stage-1</button>
+                <select id="prov-s2-preset" class="provider-preset-select" aria-label="Apply Stage-2 preset"></select>
+              </div>
+            </div>
+
+            <div class="provider-row-2">
+              <div class="field">
+                <label class="field-label" for="prov-s2-type" data-i18n="prov.typeLabel">Driver / Protocol</label>
+                <select id="prov-s2-type" name="s2_type">
+                  <option value="agy-cli">Antigravity CLI (agy-cli)</option>
+                  <option value="codex-cli">Codex CLI (codex-cli)</option>
+                  <option value="claude-cli">Claude Code CLI (claude-cli)</option>
+                  <option value="openai-responses">OpenAI Responses API (/responses)</option>
+                  <option value="openai-chat">OpenAI Chat API (/chat/completions)</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="prov-s2-model" data-i18n="prov.modelLabel">Model ID</label>
+                <input type="text" id="prov-s2-model" name="s2_model" required autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="gpt-4.1">
+              </div>
+            </div>
+
+            <div id="prov-s2-cli-group" class="provider-sub-group">
+              <div class="field">
+                <label class="field-label" for="prov-s2-clibin" data-i18n="prov.cliBinLabel">CLI Binary Path (optional)</label>
+                <input type="text" id="prov-s2-clibin" name="s2_cli_bin" autocorrect="off" autocapitalize="none" spellcheck="false" data-i18n-placeholder="prov.cliBinPh" placeholder="Leave empty to auto-resolve from PATH">
+                <div class="field-hint" id="prov-s2-clibin-hint"></div>
+              </div>
+            </div>
+
+            <div id="prov-s2-http-group" class="provider-sub-group" hidden>
+              <div class="field">
+                <label class="field-label" for="prov-s2-baseurl" data-i18n="prov.baseUrlLabel">API Base URL</label>
+                <input type="url" id="prov-s2-baseurl" name="s2_base_url" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="https://api.openai.com/v1">
+              </div>
+              <div class="provider-row-2">
+                <div class="field">
+                  <label class="field-label" for="prov-s2-keyenv" data-i18n="prov.keyEnvLabel">API Key Env Var</label>
+                  <input type="text" id="prov-s2-keyenv" name="s2_api_key_env" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="OPENAI_API_KEY">
+                  <div class="field-hint" id="prov-s2-keyenv-hint"></div>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="prov-s2-apikey" data-i18n="prov.apiKeyLabel">Inline API Key (optional)</label>
+                  <div class="secret-input-row">
+                    <input type="password" id="prov-s2-apikey" name="s2_api_key" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" data-i18n-placeholder="prov.apiKeyPh" placeholder="Leave blank to keep saved / use env">
+                    <button type="button" class="btn ghost sm" id="prov-s2-togglekey" aria-pressed="false" data-i18n="prov.showKey">Show</button>
+                  </div>
+                  <div class="field-hint provider-key-hint-row">
+                    <span id="prov-s2-apikey-hint"></span>
+                    <button type="button" class="btn ghost sm" id="prov-s2-clearkey" hidden data-i18n="prov.clearKey">Clear</button>
+                  </div>
+                </div>
+              </div>
+              <label class="checkbox-inline" for="prov-s2-strict">
+                <input type="checkbox" id="prov-s2-strict" checked>
+                <span data-i18n="prov.strictSchema">Enforce Strict JSON Schema (recommended)</span>
+              </label>
+              <details class="provider-headers-details">
+                <summary data-i18n="prov.headersSummary">Custom HTTP Headers (JSON, optional)</summary>
+                <textarea id="prov-s2-headers" rows="3" class="provider-headers-input" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder='{"X-Custom-Header": "value"}'></textarea>
+              </details>
+            </div>
+
+            <div class="provider-row-2">
+              <div class="field" id="prov-s2-effort-wrap">
+                <label class="field-label" for="prov-s2-effort" data-i18n="prov.effortLabel">Reasoning Effort</label>
+                <select id="prov-s2-effort" name="s2_effort">
+                  <option value="" data-i18n="prov.effortDefault">Default (omit)</option>
+                  <option value="minimal">minimal</option>
+                  <option value="low">low</option>
+                  <option value="medium">medium</option>
+                  <option value="high">high</option>
+                  <option value="xhigh">xhigh</option>
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="prov-s2-timeout" data-i18n="prov.timeoutLabel">Timeout (sec)</label>
+                <input type="number" id="prov-s2-timeout" name="s2_timeout" min="10" max="7200" step="10" value="300">
+              </div>
+            </div>
+
+            <div class="provider-test-row">
+              <button type="button" class="btn sm" id="prov-s2-test" data-i18n="prov.testBtn">Test Connection</button>
+              <span class="provider-test-res" id="prov-s2-test-res" role="status" aria-live="polite"></span>
+            </div>
+          </div>
+        </div>
+
+        <div class="schedule-foot">
+          <div>
+            <strong id="prov-dirty-hint" style="font-size:12px" data-i18n="prov.dirtyClean">✓ Provider settings saved in config.json</strong>
+            <div class="subtle" id="prov-sub-hint" data-i18n="prov.subHint">Saved atomically with 0600 permissions; takes effect immediately for Scan, Consolidate, and Remember.</div>
+          </div>
+          <button class="btn primary" id="save-providers" type="submit" data-i18n="prov.saveBtn">Save Provider Settings</button>
+        </div>
+      </form>
+
       <div class="card schedule-card" id="audit-card">
         <div class="schedule-head">
           <div>
