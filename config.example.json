@@ -4,7 +4,7 @@
   "language": "auto",
   "stage1_provider": {
     "type": "openai-responses",
-    "model": "gpt-4.1-mini",
+    "model": "gpt-6-luna",
     "base_url": "https://api.openai.com/v1",
     "api_key": "",
     "api_key_env": "OPENAI_API_KEY",
@@ -16,7 +16,7 @@
   },
   "stage2_provider": {
     "type": "openai-responses",
-    "model": "gpt-4.1",
+    "model": "gpt-6.2-sol",
     "base_url": "https://api.openai.com/v1",
     "api_key": "",
     "api_key_env": "OPENAI_API_KEY",
@@ -31,7 +31,7 @@
       "type": "openai-responses",
       "base_url": "https://api.openai.com/v1",
       "api_key_env": "OPENAI_API_KEY",
-      "model": "gpt-4.1",
+      "model": "gpt-6.2-sol",
       "reasoning_effort": "",
       "timeout_sec": 300
     },
@@ -39,23 +39,23 @@
       "type": "openai-chat",
       "base_url": "https://api.openai.com/v1",
       "api_key_env": "OPENAI_API_KEY",
-      "model": "gpt-4.1-mini",
+      "model": "gpt-6-luna",
       "strict_schema": true,
       "timeout_sec": 300
     },
     "codex_cli": {
       "type": "codex-cli",
-      "model": "o4-mini",
+      "model": "gpt-6.2-sol",
       "timeout_sec": 600
     },
     "claude_cli": {
       "type": "claude-cli",
-      "model": "claude-sonnet-4-5",
+      "model": "claude-sonnet-5-5",
       "timeout_sec": 600
     },
     "agy_cli": {
       "type": "agy-cli",
-      "model": "gemini-2.5-pro",
+      "model": "gemini-4-neon-medium",
       "reasoning_effort": "medium",
       "timeout_sec": 1800
     }

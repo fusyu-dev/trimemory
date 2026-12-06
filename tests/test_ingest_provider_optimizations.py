@@ -56,23 +56,26 @@ class ConfigOptimizationTests(_SandboxBase):
     def test_defaults_and_presets(self) -> None:
         raw_cfg = ProviderConfig()
         self.assertEqual(raw_cfg.type, "openai-responses")
-        self.assertEqual(raw_cfg.model, "gpt-4.1-mini")
+        self.assertEqual(raw_cfg.model, "gpt-6-luna")
         self.assertEqual(raw_cfg.reasoning_effort, "")
 
         app_cfg = AppConfig()
         self.assertEqual(app_cfg.language, "auto")
         self.assertEqual(app_cfg.stage1_provider.type, "openai-responses")
-        self.assertEqual(app_cfg.stage1_provider.model, "gpt-4.1-mini")
+        self.assertEqual(app_cfg.stage1_provider.model, "gpt-6-luna")
         self.assertEqual(app_cfg.stage1_provider.reasoning_effort, "")
         self.assertEqual(app_cfg.stage1_provider.timeout_sec, 300)
         self.assertEqual(app_cfg.stage2_provider.type, "openai-responses")
-        self.assertEqual(app_cfg.stage2_provider.model, "gpt-4.1")
+        self.assertEqual(app_cfg.stage2_provider.model, "gpt-6.2-sol")
         self.assertEqual(app_cfg.stage2_provider.reasoning_effort, "")
         self.assertEqual(app_cfg.stage2_provider.timeout_sec, 300)
         self.assertEqual(
             app_cfg.provider_presets["openai_chat"]["model"],
-            "gpt-4.1-mini",
+            "gpt-6-luna",
         )
+        self.assertEqual(app_cfg.provider_presets["codex_cli"]["model"], "gpt-6.2-sol")
+        self.assertEqual(app_cfg.provider_presets["claude_cli"]["model"], "claude-sonnet-5-5")
+        self.assertEqual(app_cfg.provider_presets["agy_cli"]["model"], "gemini-4-neon-medium")
         self.assertEqual(app_cfg.provider_presets["agy_cli"]["reasoning_effort"], "medium")
         self.assertEqual(app_cfg.provider_presets["agy_cli"]["timeout_sec"], 1800)
         with patch.dict(

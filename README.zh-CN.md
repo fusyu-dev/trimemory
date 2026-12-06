@@ -11,6 +11,8 @@
 
 它不把你的工程经验锁进黑盒云端向量库，而是将对话复盘、排障结论与显式偏好提炼为**透明可读的本地 Markdown 文件 + SQLite FTS5 全文索引**——后端零第三方依赖，内置 `#nomem` 隐私拒记、多客户端 L0 视图隔离、中英双语 Web 工作台与标准 stdio MCP 服务。
 
+![TriMemory Web 工作台 — L0/L1/L2 记忆分层树](./docs/screenshots/zh/memory-tree.png)
+
 ---
 
 ## 系统架构
@@ -63,6 +65,27 @@ flowchart LR
 
 ---
 
+## 工作台界面预览
+
+> 执行 `trimemory ui --detach` 即可启动本地中英双语工作台（`http://127.0.0.1:18930/`，顶部支持 `EN / 中` 实时切换）。
+
+### 核心规则（`L0`）与 23 KB 预算水位
+基于「跨端通用底座 + 客户端专属规则源」单一真源编译多端视图，实时展示宿主 `AGENTS.md` 同步目标与展开字节预算水位。
+
+![核心规则（L0）与 23 KB 预算水位](./docs/screenshots/zh/core-rules.png)
+
+### Stage-1 / Stage-2 模型驱动与记忆健康巡检
+独立配置采集提炼（Stage-1）与归并浓缩（Stage-2）所使用的 HTTP API 或本地 CLI 驱动，支持零 Token 连通性检测、零模型断链/孤岛巡检以及高频 Runbook 一键晋升。
+
+![Stage-1 / Stage-2 模型驱动与记忆健康巡检](./docs/screenshots/zh/model-providers.png)
+
+### 外部多 Agent 记忆导入
+自动探测本机 Claude Code、Codex、Windsurf、Cursor、Cline / Roo Code、OpenCode / Gemini CLI 的既有记忆与规则文档，也支持粘贴/拖入导出文本，内置密钥脱敏与无写盘预览。
+
+![外部多 Agent 记忆导入](./docs/screenshots/zh/import-memories.png)
+
+---
+
 ## 运行环境要求
 
 - **仅支持 macOS**（后台调度基于 `launchd`，文件并发锁基于 POSIX `fcntl.flock`）。
@@ -101,11 +124,11 @@ export PATH="$HOME/.local/bin:$PATH"
 
 | 驱动 `type` | 传输方式 | 示例 `model` | 鉴权方式 |
 | :--- | :--- | :--- | :--- |
-| `openai-responses` | `POST /v1/responses` | `gpt-4.1-mini` / `gpt-4.1` | `OPENAI_API_KEY`（或自定义 `api_key_env`） |
-| `openai-chat` | `POST /v1/chat/completions` | `gpt-4.1-mini` | `OPENAI_API_KEY`（或自定义 `api_key_env`） |
-| `codex-cli` | `codex exec` | `o4-mini` | 复用本机 Codex CLI 登录态 |
-| `claude-cli` | `claude -p` | `claude-sonnet-4-5` | 复用本机 Claude CLI 登录态 |
-| `agy-cli` | `agy`（`stream-json`） | `gemini-2.5-pro` | 复用本机 Antigravity CLI 登录态 |
+| `openai-responses` | `POST /v1/responses` | `gpt-6-luna` / `gpt-6.2-sol` | `OPENAI_API_KEY`（或自定义 `api_key_env`） |
+| `openai-chat` | `POST /v1/chat/completions` | `gpt-6-luna` / `gpt-6.2-sol` | `OPENAI_API_KEY`（或自定义 `api_key_env`） |
+| `codex-cli` | `codex exec` | `gpt-6.2-sol` | 复用本机 Codex CLI 登录态 |
+| `claude-cli` | `claude -p` | `claude-sonnet-5-5` / `claude-opus-5-5` | 复用本机 Claude CLI 登录态 |
+| `agy-cli` | `agy`（`stream-json`） | `gemini-4-hydrogen-medium` / `gemini-4-neon-medium` | 复用本机 Antigravity CLI 登录态 |
 
 可在 `~/.trimemory/config.json`（或 Web UI 调度卡片中）设置 `"language"` 为 `"auto"`（默认：跟随会话语言）、`"en"` 或 `"zh"`。
 

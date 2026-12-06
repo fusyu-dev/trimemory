@@ -80,7 +80,7 @@ All 5 built-in providers can be configured independently for Stage-1 and Stage-2
 
 | Type | Endpoint / Command | Defaults (`AppConfig`) |
 | :--- | :--- | :--- |
-| `openai-responses` | `POST <base_url>/responses` (`text.format`) | Stage-1: `gpt-4.1-mini` · Stage-2: `gpt-4.1` · `https://api.openai.com/v1` · `300s` |
+| `openai-responses` | `POST <base_url>/responses` (`text.format`) | Stage-1: `gpt-6-luna` · Stage-2: `gpt-6.2-sol` · `https://api.openai.com/v1` · `300s` |
 | `openai-chat` | `POST <base_url>/chat/completions` (`response_format`) | `strict_schema: true` · `300s` |
 | `codex-cli` | `codex exec --skip-git-repo-check --output-schema ...` | Reuses local Codex login · `600s` |
 | `claude-cli` | `claude -p --output-format json --json-schema ...` | Reuses local Claude login · `600s` |

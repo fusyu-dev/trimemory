@@ -11,6 +11,8 @@
 
 Instead of hiding your engineering knowledge inside an opaque cloud vector database, TriMemory distills agent conversations and explicit notes into **human-readable Markdown files + a local SQLite FTS5 index**—with zero third-party runtime dependencies, strict privacy opt-out (`#nomem`), per-client L0 views, a bilingual Web UI workbench, and a native stdio MCP server.
 
+![TriMemory Web UI — L0/L1/L2 Memory Tree](./docs/screenshots/memory-tree.png)
+
 ---
 
 ## Architecture
@@ -63,6 +65,27 @@ flowchart LR
 
 ---
 
+## Web UI Screenshots
+
+> Launch the local bilingual workbench anytime with `trimemory ui --detach` (`http://127.0.0.1:18930/`, instant `EN / 中` toggle).
+
+### Core Rules (`L0`) & 23 KB Budget Meters
+Single-source rule editing across Shared Base + client-specific overlays (`AGY` / `Codex`), with live `AGENTS.md` sync targets and expanded byte-budget meters.
+
+![Core Rules (L0) & 23 KB Budget Meters](./docs/screenshots/core-rules.png)
+
+### Stage-1 / Stage-2 Model Providers & Health Audit
+Configure decoupled HTTP API or local CLI drivers independently for Stage-1 extraction and Stage-2 consolidation, test connectivity with zero token spend, and inspect zero-LLM link integrity and high-recall runbook candidates.
+
+![Stage-1 / Stage-2 Model Providers & Health Audit](./docs/screenshots/model-providers.png)
+
+### Multi-Agent Memory Importer
+Auto-detect local rules and memory files from Claude Code, Codex, Windsurf, Cursor, Cline / Roo Code, and OpenCode / Gemini CLI—or paste and drop exported files with automatic secret redaction and dry-run preview.
+
+![Multi-Agent Memory Importer](./docs/screenshots/import-memories.png)
+
+---
+
 ## Requirements
 
 - **macOS** (uses `launchd` for optional background scheduling and POSIX `fcntl.flock` for concurrency locks).
@@ -101,11 +124,11 @@ export PATH="$HOME/.local/bin:$PATH"
 
 | Provider `type` | Transport | Example `model` | Auth |
 | :--- | :--- | :--- | :--- |
-| `openai-responses` | `POST /v1/responses` | `gpt-4.1-mini` / `gpt-4.1` | `OPENAI_API_KEY` (or `api_key_env`) |
-| `openai-chat` | `POST /v1/chat/completions` | `gpt-4.1-mini` | `OPENAI_API_KEY` (or `api_key_env`) |
-| `codex-cli` | `codex exec` | `o4-mini` | Local Codex CLI login |
-| `claude-cli` | `claude -p` | `claude-sonnet-4-5` | Local Claude CLI login |
-| `agy-cli` | `agy` (`stream-json`) | `gemini-2.5-pro` | Local Antigravity CLI login |
+| `openai-responses` | `POST /v1/responses` | `gpt-6-luna` / `gpt-6.2-sol` | `OPENAI_API_KEY` (or `api_key_env`) |
+| `openai-chat` | `POST /v1/chat/completions` | `gpt-6-luna` / `gpt-6.2-sol` | `OPENAI_API_KEY` (or `api_key_env`) |
+| `codex-cli` | `codex exec` | `gpt-6.2-sol` | Local Codex CLI login |
+| `claude-cli` | `claude -p` | `claude-sonnet-5-5` / `claude-opus-5-5` | Local Claude CLI login |
+| `agy-cli` | `agy` (`stream-json`) | `gemini-4-hydrogen-medium` / `gemini-4-neon-medium` | Local Antigravity CLI login |
 
 Set `"language"` in `~/.trimemory/config.json` to `"auto"` (default: mirror input session language), `"en"`, or `"zh"`.
 

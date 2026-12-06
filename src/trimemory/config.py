@@ -15,8 +15,8 @@ from typing import Any
 
 VALID_LANGUAGES = ("auto", "en", "zh")
 DEFAULT_OPENAI_BASE_URL = "https://api.openai.com/v1"
-DEFAULT_STAGE1_MODEL = "gpt-4.1-mini"
-DEFAULT_STAGE2_MODEL = "gpt-4.1"
+DEFAULT_STAGE1_MODEL = "gpt-6-luna"
+DEFAULT_STAGE2_MODEL = "gpt-6.2-sol"
 
 
 def normalize_language(raw: Any) -> str:
@@ -212,17 +212,17 @@ class AppConfig:
             },
             "codex_cli": {
                 "type": "codex-cli",
-                "model": "o4-mini",
+                "model": "gpt-6.2-sol",
                 "timeout_sec": 600,
             },
             "claude_cli": {
                 "type": "claude-cli",
-                "model": "claude-sonnet-4-5",
+                "model": "claude-sonnet-5-5",
                 "timeout_sec": 600,
             },
             "agy_cli": {
                 "type": "agy-cli",
-                "model": "gemini-2.5-pro",
+                "model": "gemini-4-neon-medium",
                 "reasoning_effort": "medium",
                 "timeout_sec": 1800,
             },

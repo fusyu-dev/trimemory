@@ -79,7 +79,7 @@ Stage-1 与 Stage-2 可独立配置以下任意驱动：
 
 | 驱动 `type` | 协议 / 命令 | 默认配置（`AppConfig`） |
 | :--- | :--- | :--- |
-| `openai-responses` | `POST <base_url>/responses`（`text.format`） | Stage-1: `gpt-4.1-mini` · Stage-2: `gpt-4.1` · `https://api.openai.com/v1` · `300s` |
+| `openai-responses` | `POST <base_url>/responses`（`text.format`） | Stage-1: `gpt-6-luna` · Stage-2: `gpt-6.2-sol` · `https://api.openai.com/v1` · `300s` |
 | `openai-chat` | `POST <base_url>/chat/completions`（`response_format`） | `strict_schema: true` · `300s` |
 | `codex-cli` | `codex exec --skip-git-repo-check --output-schema ...` | 复用本机 Codex CLI 登录 · `600s` |
 | `claude-cli` | `claude -p --output-format json --json-schema ...` | 复用本机 Claude CLI 登录 · `600s` |

@@ -4,11 +4,11 @@ let providersDirty = false;
 const providerClearKeyFlags = { s1: false, s2: false };
 
 const BUILTIN_PROVIDER_PRESETS = {
-  agy_cli: { labelEn: 'Antigravity CLI (agy-cli)', labelZh: 'Antigravity CLI (agy-cli)', type: 'agy-cli', model: 'gemini-2.5-pro', reasoning_effort: 'medium', timeout_sec: 1800 },
-  codex_cli: { labelEn: 'Codex CLI (codex-cli)', labelZh: 'Codex CLI (codex-cli)', type: 'codex-cli', model: 'o4-mini', timeout_sec: 600 },
-  claude_cli: { labelEn: 'Claude Code CLI (claude-cli)', labelZh: 'Claude Code CLI (claude-cli)', type: 'claude-cli', model: 'claude-sonnet-4-5', timeout_sec: 600 },
-  openai_responses: { labelEn: 'OpenAI Responses API', labelZh: 'OpenAI Responses 接口', type: 'openai-responses', base_url: 'https://api.openai.com/v1', api_key_env: 'OPENAI_API_KEY', model: 'gpt-4.1', reasoning_effort: '', strict_schema: true, timeout_sec: 300 },
-  openai_chat: { labelEn: 'OpenAI Chat API', labelZh: 'OpenAI Chat 接口', type: 'openai-chat', base_url: 'https://api.openai.com/v1', api_key_env: 'OPENAI_API_KEY', model: 'gpt-4.1-mini', strict_schema: true, timeout_sec: 300 },
+  agy_cli: { labelEn: 'Antigravity CLI (agy-cli)', labelZh: 'Antigravity CLI (agy-cli)', type: 'agy-cli', model: 'gemini-4-neon-medium', reasoning_effort: 'medium', timeout_sec: 1800 },
+  codex_cli: { labelEn: 'Codex CLI (codex-cli)', labelZh: 'Codex CLI (codex-cli)', type: 'codex-cli', model: 'gpt-6.2-sol', timeout_sec: 600 },
+  claude_cli: { labelEn: 'Claude Code CLI (claude-cli)', labelZh: 'Claude Code CLI (claude-cli)', type: 'claude-cli', model: 'claude-sonnet-5-5', timeout_sec: 600 },
+  openai_responses: { labelEn: 'OpenAI Responses API', labelZh: 'OpenAI Responses 接口', type: 'openai-responses', base_url: 'https://api.openai.com/v1', api_key_env: 'OPENAI_API_KEY', model: 'gpt-6.2-sol', reasoning_effort: '', strict_schema: true, timeout_sec: 300 },
+  openai_chat: { labelEn: 'OpenAI Chat API', labelZh: 'OpenAI Chat 接口', type: 'openai-chat', base_url: 'https://api.openai.com/v1', api_key_env: 'OPENAI_API_KEY', model: 'gpt-6-luna', strict_schema: true, timeout_sec: 300 },
 };
 
 function isHttpProviderType(t) {
@@ -16,10 +16,10 @@ function isHttpProviderType(t) {
 }
 
 function providerModelPlaceholder(ptype, stageKey) {
-  if (ptype === 'agy-cli') return 'gemini-2.5-pro';
-  if (ptype === 'codex-cli') return 'o4-mini';
-  if (ptype === 'claude-cli') return 'claude-sonnet-4-5';
-  return stageKey === 's2' ? 'gpt-4.1' : 'gpt-4.1-mini';
+  if (ptype === 'agy-cli') return stageKey === 's2' ? 'gemini-4-neon-medium' : 'gemini-4-hydrogen-medium';
+  if (ptype === 'codex-cli') return 'gpt-6.2-sol';
+  if (ptype === 'claude-cli') return 'claude-sonnet-5-5';
+  return stageKey === 's2' ? 'gpt-6.2-sol' : 'gpt-6-luna';
 }
 
 function clearProviderTestResult(stageKey) {
